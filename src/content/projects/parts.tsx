@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
-// The two small lists the write-ups share: a few decisions, each with a heading, and a row of stack chips.
+// The two small lists the write-ups share: a few decisions, each with a heading, and what a project was built with.
 export function Decisions({ items }: { items: [string, ReactNode][] }) {
   return (
-    <div className="decisions">
+    <div className={items.length === 4 ? "decisions four" : "decisions"}>
       {items.map(([name, text]) => (
         <section key={name}>
-          <h4>{name}</h4>
+          <h3>{name}</h3>
           <p>{text}</p>
         </section>
       ))}
@@ -14,12 +14,4 @@ export function Decisions({ items }: { items: [string, ReactNode][] }) {
   );
 }
 
-export function Chips({ items }: { items: string[] }) {
-  return (
-    <ul className="chips">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
+export const Stack = ({ items }: { items: string[] }) => <p>{items.join(", ")}</p>;
