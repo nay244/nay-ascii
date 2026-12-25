@@ -7,8 +7,8 @@
   display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(36px, 7vw, 130px); row-gap: 2.6vh;
 
   h1 { grid-column: 1 / -1; font-size: clamp(38px, 7.4vh, 76px); }
-  h2 { font-size: 1em; font-weight: 400; letter-spacing: 0; line-height: 1.45; color: var(--soft); margin-bottom: 1.2vh; }
-  h3 { font-size: 1.55em; font-weight: 500; line-height: 1.15; letter-spacing: -.02em; }
+  h2 { font-size: 1em; letter-spacing: 0; line-height: 1.45; color: var(--soft); margin-bottom: 1.2vh; }
+  h3 { font-size: 1.55em; line-height: 1.15; letter-spacing: -.02em; }
   a { text-underline-offset: .22em; }
 
   section + section { margin-top: 3.2vh; }

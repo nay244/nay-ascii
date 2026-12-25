@@ -74,7 +74,7 @@ export default async function SeriesPage({ params }: PageProps<"/blog/[series]">
 
   return (
     <div className="page-series">
-      <Link className="back" href="/blog">← Blog</Link>
+      <Link className="back" href="/blog">Back to Blog</Link>
       <div className="top">
         <div>
           <h1>{s.title}</h1>

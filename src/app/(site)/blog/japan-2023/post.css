@@ -1,6 +1,5 @@
 /* The Japan 2023 post: the numbers, the days beside a map of the route, then where the money went. */
 .page-post {
-  /* 550 is the boldest here: from 600 up, Geist Serif draws its d hollow. */
   --line: color-mix(in srgb, var(--ink) 22%, transparent);
 
   .back { text-decoration: underline 1.5px; }
@@ -18,8 +17,7 @@
   .map { position: sticky; top: 24px; }
   .map p { margin-top: 12px; }
   .days { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
-  h3 { font-weight: 550; }
-  .when { margin-left: 6px; color: var(--soft); font-size: 16px; font-weight: 400; letter-spacing: 0; }
+  .when { margin-left: 6px; color: var(--soft); font-size: 16px; letter-spacing: 0; }
   .days ul { list-style: disc; margin: 6px 0 0; padding-left: 1.2em; }
   .days ul li { margin: 3px 0; max-width: 60ch; }
   .days li li::marker { color: var(--red); }
@@ -27,7 +25,7 @@
   .spend { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .bars { width: 100%; border-collapse: collapse; }
   .bars caption { text-align: left; color: var(--soft); font-size: 16px; padding-bottom: 10px; }
-  .bars th { width: 160px; padding: 5px 16px 5px 0; font-weight: 400; text-align: left; white-space: nowrap; }
+  .bars th { width: 160px; padding: 5px 16px 5px 0; text-align: left; white-space: nowrap; }
   .bars td { padding: 5px 0; }
   .tip { display: flex; align-items: center; gap: 10px; }
   .bar { flex: none; width: calc((100% - 64px) * var(--p) / 45.9); min-width: 4px; height: 20px; border-radius: 4px; background: var(--red); }

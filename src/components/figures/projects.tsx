@@ -50,7 +50,7 @@ export const Hyperv = () => (
   <Drawing name="hyperv" label={`213 servers moved in five waves: about ${WAVES.map(([, n]) => n).join(", ")}`}>
     <T x={24} y={58} className="lead" anchor="start">213 servers, moved in five waves</T>
     {WAVES.map(([name, n], i) => {
-      const y = 92 + i * 54, w = Math.round(n * 3.9);
+      const y = 92 + i * 54, w = Math.round(n * 3.7);
       return (
         <g key={name}>
           <T x={24} y={y + 24} anchor="start">{name}</T>

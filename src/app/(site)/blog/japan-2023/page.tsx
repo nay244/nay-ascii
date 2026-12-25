@@ -20,7 +20,7 @@ const RouteMap = FIGURES["japan-map"];
 export default function Japan2023() {
   return (
     <div className="page-post">
-      <Link className="back" href="/blog">← Blog</Link>
+      <Link className="back" href="/blog">Back to Blog</Link>
       <p className="soft tag">{post.tag}, {post.when}</p>
       <h1>{post.title}</h1>
       <p className="lede">{post.sum}</p>

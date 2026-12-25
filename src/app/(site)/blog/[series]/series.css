@@ -1,6 +1,5 @@
 /* A series page: what the series is beside its picture, then its notes. */
 .page-series {
-  /* 550 is the boldest here: from 600 up, Geist Serif draws its d hollow. */
   .back { text-decoration: underline 1.5px; }
 
   .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px clamp(28px, 5vw, 84px); align-items: center; margin-top: 26px; }
@@ -26,7 +25,6 @@
   .full { max-width: 780px; }
   .coded { --num: 52px; }
   .full a { padding: 16px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
-  .full .name { font-weight: 550; }
   .full .sum { grid-column: 2; }
 
   @media (max-width: 820px) {

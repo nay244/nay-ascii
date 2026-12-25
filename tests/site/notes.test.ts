@@ -42,7 +42,7 @@ test("a note is titled by its name, without the course code", () => {
 });
 test("the first and last notes lead back to the series, in the series' short name", () => {
   const first = visibleText(page("/blog/wgu/d204-the-data-analytics-journey"));
-  assert.ok(first.includes("← WGU") && first.includes("← back to the series WGU") && first.includes("next → Data Acquisition"));
+  assert.ok(first.includes("Back to WGU") && first.includes("← back to the series WGU") && first.includes("next → Data Acquisition"));
   const last = visibleText(page("/blog/wgu/d214-data-analytics-graduate-capstone"));
   assert.ok(last.includes("← previous Advanced Data Analytics") && last.includes("end of the series → all WGU notes"));
 });

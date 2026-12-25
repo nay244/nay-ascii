@@ -49,7 +49,7 @@ export default async function NotePage({ params }: PageProps<"/blog/[series]/[no
 
   return (
     <div className="page-note">
-      <Link className="back" href={seriesHref}>← {seriesName}</Link>
+      <Link className="back" href={seriesHref}>Back to {seriesName}</Link>
       <p className="soft where">{where}</p>
       <h1>{name}</h1>
       {s.source && (

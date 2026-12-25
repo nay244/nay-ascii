@@ -2,7 +2,6 @@
 html:has(.page-note) { scroll-padding-top: 24px; }
 
 .page-note {
-  /* 550 is the boldest here: from 600 up, Geist Serif draws its d hollow. */
   --line: color-mix(in srgb, var(--ink) 22%, transparent);
 
   .back { text-decoration: underline 1.5px; }
@@ -17,7 +16,7 @@ html:has(.page-note) { scroll-padding-top: 24px; }
   /* Contents: down the side on a laptop, folded above the note on a phone. Both lists come before the note in the page,
      so the side list is placed in the second column by hand. */
   .toc { grid-column: 2; grid-row: 1; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 15px; line-height: 1.35; padding: 6px; }
-  .toc-head { display: block; font-weight: 550; margin-bottom: 10px; }
+  .toc-head { display: block; margin-bottom: 10px; }
   .toc ol, .toc-m ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .toc a, .toc-m a { display: block; color: var(--soft); text-decoration: none; }
   .toc a:hover, .toc-m a:hover { color: var(--ink); text-decoration: underline 1.5px; }
@@ -31,10 +30,9 @@ html:has(.page-note) { scroll-padding-top: 24px; }
   .prose { max-width: 68ch; overflow-wrap: anywhere; }
   .prose > :first-child { margin-top: 0; }
   .prose h2 { font-size: 28px; line-height: 1.15; letter-spacing: -.02em; margin: 48px 0 14px; }
-  .prose h3 { font-size: 21px; font-weight: 550; margin: 34px 0 10px; }
-  .prose h4 { font-size: 18px; font-weight: 550; margin: 26px 0 8px; }
+  .prose h3 { font-size: 21px; margin: 34px 0 10px; }
+  .prose h4 { font-size: 18px; margin: 26px 0 8px; }
   .prose p { margin: 0 0 16px; }
-  .prose strong { font-weight: 550; }
   .prose a[href^="http"]:not(:has(img))::after { content: " ↗"; color: var(--soft); font-size: .85em; }
   .prose :is(ul, ol) { margin: 0 0 16px; padding: 0 0 0 1.3em; }
   .prose li { margin: 6px 0; }
@@ -59,7 +57,7 @@ html:has(.page-note) { scroll-padding-top: 24px; }
   .prose details[open] summary { margin-bottom: 10px; }
   .prose .table { overflow-x: auto; margin: 0 0 20px; }
   .prose table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; }
-  .prose th { text-align: left; font-weight: 550; padding: 8px 16px 8px 0; border-bottom: 1.5px solid var(--soft); white-space: nowrap; }
+  .prose th { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1.5px solid var(--soft); white-space: nowrap; }
   .prose td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 110px; overflow-wrap: break-word; }
 
   .pager { display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }

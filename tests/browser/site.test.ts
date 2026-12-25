@@ -14,6 +14,13 @@ for (const route of ["/", "/projects/", "/blog/", "/career/", "/projects/azure/"
   });
 }
 
+test("no text asks for a weight the font doesn't have, which browsers fake badly", async () => {
+  await Promise.all(["/projects/", "/projects/azure/", "/projects/servicenow/", "/blog/", "/blog/wgu/", "/blog/wgu/d204-the-data-analytics-journey/", "/blog/japanese/kanji/", "/blog/japan-2023/", "/career/"].map(async (route) => {
+    await using tab = await site.open(route, { width: 1280, height: 800 });
+    assert.deepEqual(await tab.eval("[...new Set([...document.querySelectorAll('body, body *')].filter((el) => getComputedStyle(el).fontWeight !== '400').map((el) => el.tagName))]"), [], route);
+  }));
+});
+
 test("the ground is teal at night and jade by day", async () => {
   for (const [theme, colour] of [["dark", "rgb(12, 43, 49)"], ["light", "rgb(185, 220, 203)"]] as const) {
     await using tab = await site.open("/projects/", { width: 1280, height: 800, theme });
