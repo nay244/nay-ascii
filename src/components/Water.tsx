@@ -24,7 +24,19 @@ export function Water() {
   }, []);
 
   // After the one above, so there's a stage to enter.
-  useLayoutEffect(() => { stage.current?.enter({ path }); }, [path]);
+  useLayoutEffect(() => {
+    stage.current?.enter({ path });
+    // The words have to be read while they're still on the page. On Back and Forward, React may replace them as soon as Next's own
+    // listener returns, and listeners that capture run first.
+    const leave = () => stage.current?.leave(path);
+    const click = (event: MouseEvent) => { if (event.target instanceof Element && event.target.closest("a[href]")) leave(); };
+    document.addEventListener("click", click, { capture: true });
+    window.addEventListener("popstate", leave, { capture: true });
+    return () => {
+      document.removeEventListener("click", click, { capture: true });
+      window.removeEventListener("popstate", leave, { capture: true });
+    };
+  }, [path]);
 
   return <canvas className="water" ref={canvas} aria-hidden="true" />;
 }

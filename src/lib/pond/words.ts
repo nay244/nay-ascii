@@ -12,8 +12,8 @@ export function traceWords(main: HTMLElement, layer: CanvasRenderingContext2D, c
     const { top, bottom } = el.getBoundingClientRect();
     if (bottom < 0 || top > innerHeight) continue;
     const style = getComputedStyle(el), size = parseFloat(style.fontSize) / cell;
-    // Small words come out bolder, or their strokes are thinner than a dot.
-    layer.font = `${size < 5 ? 700 : style.fontWeight} ${size}px ${style.fontFamily}`;
+    // Always at 400, the one weight Geist Serif has. The browser would fake any other, and leave holes in the letters.
+    layer.font = `400 ${size}px ${style.fontFamily}`;
     layer.letterSpacing = `${(parseFloat(style.letterSpacing) || 0) / cell}px`;
     layer.fillStyle = style.color;
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = layer.measureText("H");

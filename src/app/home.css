@@ -4,7 +4,7 @@
 
   /* The name shows as text until the pond draws it in the same place, and stays where there's no pond. The pond reads its size
      and place from here. Hidden by opacity, so it's still read aloud. */
-  h1 { position: absolute; left: var(--side); top: calc(47svh - .775em); margin-left: -.03em; font-size: min(18.4vw, 50svh); font-weight: 800; line-height: .84; letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
+  h1 { position: absolute; left: var(--side); top: calc(47svh - .775em); margin-left: -.03em; font-size: min(18.4vw, 50svh); font-weight: 400; line-height: .84; letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
 
   .intro { position: absolute; left: var(--side); bottom: clamp(28px, 6vh, 64px); width: min(43vw, 600px); }
   .big { font-size: clamp(20px, min(2vw, 3.2vh), 30px); }
