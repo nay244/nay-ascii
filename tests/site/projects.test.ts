@@ -1,36 +1,39 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { getProject, PROJECTS } from "../../src/content/projects/index.ts";
-import { hasMockups, hrefs, mockData, page, visibleText } from "./helpers.ts";
+import { getProject, PROJECTS, WRITEUPS } from "../../src/content/projects/index.ts";
+import { hrefs, page, visibleText } from "./helpers.ts";
 
-test("the list has five cards in order, each with its picked scene", () => {
+test("both groups are in the HTML, in order, each entry with its picture", () => {
   const html = page("/projects");
-  const links = hrefs(html).filter((h) => /^\/projects\/.+/.test(h));
-  assert.deepEqual([...new Set(links)], ["/projects/techconcepts/", "/projects/azure/", "/projects/servicenow/", "/projects/hyperv/", "/projects/roluna/"]);
-  for (const piece of ["project-techconcepts-lesson", "project-azure-virtualfw", "project-servicenow-dashboard", "project-hyperv-move", "project-roluna-deck"]) assert.match(html, new RegExp(`data-piece="${piece}"`));
-  assert.doesNotMatch(html, /data-art=/);
+  assert.deepEqual([...html.matchAll(/<h2[^>]*>(?:<a[^>]*>)?([^<]+)/g)].map((m) => m[1]),
+    ["Azure Firewall Migration", "ServiceNow Data Pipeline", "VMware to Hyper-V Migration", "Calcie", "TechConcepts"]);
+  for (const f of ["azure", "servicenow", "hyperv", "calcie", "techconcepts"]) assert.match(html, new RegExp(`data-figure="${f}"`));
+  assert.doesNotMatch(html, /roluna/i);
+  for (const p of PROJECTS) assert.ok(visibleText(html).includes(p.sum), p.slug);
 });
 
-test("card copy matches the mockup", { skip: !hasMockups }, () => {
-  const { PROJECTS } = mockData("projects-data.js", ["PROJECTS"]);
-  const text = visibleText(page("/projects"));
-  for (const p of PROJECTS) {
-    assert.ok(text.includes(p.title));
-    assert.ok(text.includes(p.sum));
-  }
+test("Calcie links to its site, TechConcepts to its site and write-up", () => {
+  const links = hrefs(page("/projects"));
+  for (const l of ["https://calcie.app", "https://techconcepts.naaay-naing.workers.dev", "/projects/techconcepts/"]) assert.ok(links.includes(l), l);
+  assert.ok(!links.includes("/projects/calcie/"));
 });
 
-test("the project data is the mockup's, minus its note and write-up body", { skip: !hasMockups }, () => {
-  const { PROJECTS: mock } = mockData("projects-data.js", ["PROJECTS"]);
-  assert.deepEqual(
-    PROJECTS,
-    mock.map((p: any) => ({
-      slug: p.id, piece: p.piece, title: p.title, kind: p.kind, sum: p.sum, lede: p.lede, stack: p.stack,
-      facts: p.facts.map(([name, value]: string[]) => [name, value.replaceAll("<span>→</span>", "→")]),
-    })),
-  );
-  assert.equal(getProject("hyperv")?.title, "VMware to Hyper-V Migration");
-  assert.equal(getProject("nope"), undefined);
+test("every entry with a write-up links to it, and Calcie has none", () => {
+  assert.deepEqual(WRITEUPS.map((p) => p.slug), ["azure", "servicenow", "hyperv", "techconcepts"]);
+  for (const p of WRITEUPS) assert.ok(hrefs(page("/projects")).includes(`/projects/${p.slug}/`), p.slug);
+  assert.equal(getProject("calcie"), undefined);
+  assert.ok(!existsSync("out/projects/calcie"));
 });
 
-test("no mock layouts ship", () => assert.doesNotMatch(page("/projects"), /class="ledger"|class="features"|class="letter"/));
+test("Roluna's old address leads to Projects", () => {
+  assert.equal(readFileSync("out/_redirects", "utf8"), "/projects/roluna /projects/ 301\n/projects/roluna/ /projects/ 301\n");
+  assert.ok(!existsSync("out/projects/roluna"));
+  assert.ok(!existsSync("out/static/roluna"));
+});
+
+test("Calcie's copy says Calories, and is about the app, not by it", () => {
+  const { sum } = PROJECTS.find((p) => p.slug === "calcie")!;
+  assert.match(sum, /Calorie/);
+  assert.doesNotMatch(visibleText(page("/projects")), /\bk?cals?\b/i);
+});

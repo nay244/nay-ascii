@@ -6,8 +6,8 @@ import { ThemeToggle } from "./ThemeToggle";
 
 const LINKS = [
   { label: "projects", href: "/projects" },
-  { label: "career", href: "/career" },
   { label: "blog", href: "/blog" },
+  { label: "career", href: "/career" },
 ];
 
 // A section stays marked on its inner pages: /projects/azure/ is still projects.
@@ -18,8 +18,7 @@ function isCurrent(pathname: string, href: string) {
 export function Nav() {
   const pathname = usePathname();
   return (
-    // data-avoid keeps the koi out from under the links on home; on other pages there's no pond and it does nothing.
-    <nav data-avoid>
+    <nav aria-label="Main">
       {LINKS.map(({ label, href }) => (
         <Link key={href} href={href} aria-current={isCurrent(pathname, href) ? "page" : undefined}>
           {label}

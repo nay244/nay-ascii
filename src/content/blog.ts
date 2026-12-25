@@ -1,4 +1,4 @@
-import type { PieceSlug } from "../lib/art/load.ts";
+import type { FigureName } from "../components/figures/index.ts";
 
 // The blog's index. Post details, note titles and note summaries came from nay-quartz through the mockup's
 // blog-data.js; the series descriptions and group names are drafts that Nay accepted with the layout.
@@ -8,7 +8,7 @@ export type NoteEntry = { slug: string; title: string; sum?: string };
 
 export type Series = {
   id: "japanese" | "wgu" | "az900" | "data";
-  piece: PieceSlug;
+  figure: FigureName;
   title: string;
   sum: string;
   // Whose writing the series is, when it isn't Nay's.
@@ -19,7 +19,7 @@ export type Series = {
 };
 
 export type Post = {
-  piece: PieceSlug;
+  figure: FigureName;
   href: string;
   title: string;
   tag: string;
@@ -31,7 +31,7 @@ export type Post = {
 
 export const POSTS: Post[] = [
   {
-    piece: "fuji-dawn-lake", href: "/blog/japan-2023/", title: "Japan 2023", tag: "slice of life", when: "Oct 22 – Nov 5, 2023", year: "Nov 2023",
+    figure: "japan", href: "/blog/japan-2023/", title: "Japan 2023", tag: "slice of life", when: "Oct 22 – Nov 5, 2023", year: "Nov 2023",
     sum: "From over 2 years since the initial discussion to the months of planning, a journey that started as a shared dream among a few close friends finally became a reality.",
     facts: [["15", "days"], ["~$2,750", "all in"], ["31", "konbini visits"]],
   },
@@ -39,7 +39,7 @@ export const POSTS: Post[] = [
 
 export const SERIES: Series[] = [
   {
-    id: "japanese", piece: "autumn-pagoda-maples", title: "Japanese",
+    id: "japanese", figure: "japanese", title: "Japanese",
     sum: "A resource hub for learning Japanese, collected from Morg Systems: where to start, kanji and their readings, grammar, immersion, and a FAQ.",
     // nay-quartz credits this whole section to Morg Systems, so every page of it says so.
     source: { author: "Morg", name: "Morg Systems", url: "https://morg.systems/Japanese" },
@@ -87,7 +87,7 @@ export const SERIES: Series[] = [
     ],
   },
   {
-    id: "wgu", piece: "owl-blink", title: "WGU · M.S. Data Analytics",
+    id: "wgu", figure: "wgu", title: "WGU · M.S. Data Analytics",
     sum: "Course-by-course notes from the master's program, from the analytics journey in D204 to the D214 capstone.",
     notes: [
       { slug: "d204-the-data-analytics-journey", title: "D204 · The Data Analytics Journey", sum: "The Data Analytics Journey gives an overview of the entire analytics life cycle, covering terminology, tools, and techniques." },
@@ -104,7 +104,7 @@ export const SERIES: Series[] = [
     ],
   },
   {
-    id: "az900", piece: "cloud-drift", title: "AZ-900",
+    id: "az900", figure: "az900", title: "AZ-900",
     sum: "Study notes for Azure Fundamentals: cloud concepts, architecture, core services, identity and security, and cost and governance.",
     notes: [
       { slug: "cloud-concepts", title: "Cloud Concepts", sum: "The foundational concepts of cloud computing: service models, deployment models, shared responsibility, and the key benefits that define cloud adoption." },
@@ -115,7 +115,7 @@ export const SERIES: Series[] = [
     ],
   },
   {
-    id: "data", piece: "blog-data-notebook", title: "Data analytics",
+    id: "data", figure: "data", title: "Data analytics",
     sum: "Notes on Excel and Python for data analysis, including a Pluralsight Excel 365 course.",
     notes: [
       { slug: "excel", title: "Excel", sum: "This section will be where I store information embracing the capabilities of Excel for data analysis, financial modeling, and business intelligence." },

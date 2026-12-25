@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Art } from "@/components/Art";
 import { Facts } from "@/components/Facts";
-import { RouteLog } from "@/components/RouteLog";
+import { FIGURES } from "@/components/figures";
 import { POSTS } from "@/content/blog";
 import { DAYS, SPEND } from "@/content/japan-2023";
 import { pageMeta } from "@/lib/meta";
 import "./post.css";
 
-// The post's tag, dates, title and summary are the blog front page's card, so the two can't drift apart.
 const post = POSTS[0];
 
 export const metadata: Metadata = pageMeta(post.title, post.sum);
@@ -17,27 +15,37 @@ export const metadata: Metadata = pageMeta(post.title, post.sum);
 // The post's own headline numbers, label first.
 const FACTS: [string, string][] = [["days", "15"], ["total spent", "~$2,750"], ["avg. spent per day", "~$68"], ["konbinis visited", "31"]];
 
+const RouteMap = FIGURES["japan-map"];
+
 export default function Japan2023() {
   return (
     <div className="page-post">
-      <Link className="back" href="/blog">← blog</Link>
-      <section className="hero">
-        <div>
-          <div className="meta">
-            <span className="kind personal">{post.tag}</span>
-            <span className="dates">{post.when}</span>
-          </div>
-          <h1 className="p-title">{post.title}</h1>
-          <p className="p-sum">{post.sum}</p>
-        </div>
-        <Art piece="fuji-dawn-lake" className="art" />
-      </section>
+      <Link className="back" href="/blog">Back to Blog</Link>
+      <p className="soft tag">{post.tag}, {post.when}</p>
+      <h1>{post.title}</h1>
+      <p className="lede">{post.sum}</p>
       <Facts items={FACTS} />
 
-      <h3 className="sec">travel log</h3>
-      <RouteLog days={DAYS} />
+      <h2>Travel log</h2>
+      {/* The map stays in view while the days scroll past. */}
+      <div className="log">
+        <div className="map">
+          <RouteMap />
+          <p className="soft">Two bases, Osaka and Tokyo, with side trips from each.</p>
+        </div>
+        <ol className="days">
+          {DAYS.map(([when, place, acts], i) => (
+            <li key={when}>
+              <h3>
+                <span className="place">{place}</span> <span className="when">{`day ${i + 1} · ${when}`}</span>
+              </h3>
+              <ul>{acts.map((a) => <li key={a}>{a}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </div>
 
-      <h3 className="sec">expenses</h3>
+      <h2>Expenses</h2>
       <div className="spend">
         <table className="bars">
           <caption>Share of the total spent</caption>
@@ -62,10 +70,6 @@ export default function Japan2023() {
           <div><dt>vending machines used</dt><dd>8<span>¥1,212 spent</span></dd></div>
         </dl>
       </div>
-
-      <nav className="pager" aria-label="More of the blog">
-        <Link href="/blog">← blog</Link>
-      </nav>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { GeistSerif } from "geist/font/serif/variable";
+import { Header } from "@/components/Header";
+import { Water } from "@/components/Water";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "@/styles/tokens.css";
 import "@/styles/shared.css";
@@ -19,7 +21,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Water />
+        <Header />
+        {children}
+      </body>
     </html>
   );
 }

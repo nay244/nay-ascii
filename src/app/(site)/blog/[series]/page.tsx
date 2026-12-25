@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
-import { Art } from "@/components/Art";
+import { FIGURES } from "@/components/figures";
 import { SERIES } from "@/content/blog";
 import type { NoteEntry, Series as SeriesData } from "@/content/blog";
 import { pageMeta } from "@/lib/meta";
@@ -62,11 +61,9 @@ function FullRows({ series }: { series: SeriesData }) {
 
 export default async function SeriesPage({ params }: PageProps<"/blog/[series]">) {
   const { series: id } = await params;
-  const at = SERIES.findIndex((s) => s.id === id);
-  if (at < 0) notFound();
-  const s = SERIES[at];
-  // The pager wraps: the last series leads on to the first.
-  const next = SERIES[(at + 1) % SERIES.length];
+  const s = SERIES.find((x) => x.id === id);
+  if (!s) notFound();
+  const Figure = FIGURES[s.figure];
 
   let from = 0;
   const groups = (s.groups ?? []).map(([name, count]) => {
@@ -77,39 +74,33 @@ export default async function SeriesPage({ params }: PageProps<"/blog/[series]">
 
   return (
     <div className="page-series">
-      <Link className="back" href="/blog">← blog</Link>
-      <div className="hero">
+      <Link className="back" href="/blog">Back to Blog</Link>
+      <div className="top">
         <div>
-          <span className="count">series · {s.notes.length} notes</span>
-          <h1 className="s-title">{s.title}</h1>
-          <p className="s-sum">{s.sum}</p>
+          <h1>{s.title}</h1>
+          <p className="lede">{s.sum}</p>
+          <p className="soft">{s.notes.length} notes</p>
           {s.source && (
-            <p className="credit">
+            <p className="soft">
               All notes here were written by {s.source.author}: <a href={s.source.url}>{s.source.name} ↗</a>
             </p>
           )}
         </div>
-        <Art piece={s.piece} className="art" />
+        <Figure />
       </div>
       {s.groups ? (
         groups.map((g) => (
-          <Fragment key={g.name}>
-            <h3 className="sec">
-              {g.name} <span>· {g.count}</span>
-            </h3>
+          <section key={g.name}>
+            <h2>{g.name}</h2>
             <TitleRows series={s} notes={s.notes.slice(g.from, g.from + g.count)} from={g.from} />
-          </Fragment>
+          </section>
         ))
       ) : (
-        <>
-          <h3 className="sec">notes</h3>
+        <section>
+          <h2>notes</h2>
           <FullRows series={s} />
-        </>
+        </section>
       )}
-      <nav className="pager" aria-label="More of the blog">
-        <Link href="/blog">← blog</Link>
-        <Link href={`/blog/${next.id}`}>next series: {next.title} →</Link>
-      </nav>
     </div>
   );
 }

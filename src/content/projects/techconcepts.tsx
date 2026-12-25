@@ -1,6 +1,8 @@
-import { Chips, Decisions } from "./parts";
+import { FIGURES } from "@/components/figures";
+import { TECHCONCEPTS_URL } from ".";
+import { Decisions, Stack } from "./parts";
 
-export const TECHCONCEPTS_URL = "https://techconcepts.naaay-naing.workers.dev";
+const Lesson = FIGURES.techconcepts;
 
 // Lesson, what it covers. The four lessons ready on the live site.
 const READY = [
@@ -24,7 +26,7 @@ const LAYERS = [
 export function TechconceptsBody() {
   return (
     <>
-      <h3>Overview</h3>
+      <h2>Overview</h2>
       <p>
         TechConcepts teaches how technology works by showing it. Each lesson plays a real process, such as a laptop asking the network for an address, one step
         at a time, and explains each step in plain words. There&apos;s nothing to sign up for, and any lesson can be opened in any order.
@@ -32,8 +34,9 @@ export function TechconceptsBody() {
       <p>
         <a href={TECHCONCEPTS_URL} target="_blank" rel="noopener noreferrer">Visit TechConcepts ↗</a>
       </p>
+      <div className="drawn"><Lesson /></div>
 
-      <h3>How a lesson works</h3>
+      <h2>How a lesson works</h2>
       <Decisions
         items={[
           ["Watch", "A scene plays the process step by step. Messages travel along the cables, and the learner can pause, slow down or step back at any point."],
@@ -42,7 +45,7 @@ export function TechconceptsBody() {
         ]}
       />
 
-      <h3>The first track</h3>
+      <h2>The first track</h2>
       <p>
         Networking Concepts is written for anyone starting out, including people studying for entry-level IT certifications. It plans 20 lessons, and these four
         are ready:
@@ -63,11 +66,11 @@ export function TechconceptsBody() {
           ))}
         </tbody>
       </table>
-      <p style={{ marginTop: 20 }}>
+      <p>
         Four more tracks are planned: Cryptography, AI Concepts, Privilege Escalation, and Threat &amp; Vulnerability Management.
       </p>
 
-      <h3>How it&apos;s built</h3>
+      <h2>How it&apos;s built</h2>
       <table>
         <thead>
           <tr>
@@ -85,8 +88,8 @@ export function TechconceptsBody() {
         </tbody>
       </table>
 
-      <h3>Stack</h3>
-      <Chips items={["Astro", "React", "TypeScript", "Vitest", "Playwright", "Cloudflare Workers"]} />
+      <h2>Stack</h2>
+      <Stack items={["Astro", "React", "TypeScript", "Vitest", "Playwright", "Cloudflare Workers"]} />
     </>
   );
 }

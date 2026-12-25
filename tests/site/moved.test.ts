@@ -15,10 +15,10 @@ test("old URLs redirect", () => {
   }
 });
 
-test("the 404 has its art, says what happened and links home", () => {
+test("the 404 says what happened and links home", () => {
   const html = readFileSync(join(import.meta.dirname, "..", "..", "out", "404.html"), "utf8");
-  assert.ok(hrefs(html).includes("/"));
-  assert.match(html, /data-piece="sleepy-moon"/);
+  assert.match(html, /<main[\s\S]*<a[^>]*href="\/"[^>]*>Go to the home page<\/a>/);
+  assert.doesNotMatch(html, /data-piece=/);
   assert.ok(visibleText(html).includes("Page not found"));
   assert.doesNotMatch(html, /This page could not be found/);
 });

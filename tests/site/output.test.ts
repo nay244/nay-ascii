@@ -32,10 +32,10 @@ function privateTerms(): RegExp[] {
   assert.equal(terms.length, 4);
   return terms.map(termPattern);
 }
-test("all 71 pages plus the 404 are in the output", () => {
-  const pages = ["/", "/projects", ...["techconcepts", "azure", "servicenow", "hyperv", "roluna"].map((s) => `/projects/${s}`), "/career", "/blog",
+test("all 70 pages plus the 404 are in the output", () => {
+  const pages = ["/", "/projects", ...["techconcepts", "azure", "servicenow", "hyperv"].map((s) => `/projects/${s}`), "/career", "/blog",
     "/blog/japan-2023", ...SERIES.map((s) => `/blog/${s.id}`), ...SERIES.flatMap((s) => s.notes.map((n) => `/blog/${s.id}/${n.slug}`))];
-  assert.equal(pages.length, 71);
+  assert.equal(pages.length, 70);
   for (const p of pages) assert.ok(page(p).length > 0, p);
   assert.ok(existsSync("out/404.html"));
 });
@@ -61,16 +61,14 @@ test("every root-relative link and image carries the base path", { skip: BASE_PA
     }
   }
 });
-test("the library's license ships, and no unpicked art does", () => {
-  for (const f of ["ascii-magic/LICENSE.txt", "ascii-magic/NOTICE.txt", "geist/LICENSE.txt"]) assert.ok(existsSync(`out/third-party/${f}`), f);
-  const js = readdirSync("out/_next", { recursive: true }).map(String).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join("out/_next", f), "utf8")).join("");
-  for (const s of ["sql-query-runner", "packet-sniffer", "ocean-sunset", "starry-ridge", "project-azure-dome", "blog-data-sheet"]) assert.ok(!js.includes(s), s);
-  assert.ok(!js.includes("ascii-magic.com"));
+test("the font's license ships, and none of the old art does", () => {
+  assert.ok(existsSync("out/third-party/geist/LICENSE.txt"));
+  for (const f of outFiles()) assert.ok(!/ascii-magic|data-piece|data-art=/.test(f + readFileSync(join("out", f), "utf8")), f);
 });
 test("every page gets Geist Serif, served from the site itself", () => {
   const css = readdirSync("out/_next", { recursive: true }).map(String).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join("out/_next", f), "utf8")).join("");
   assert.match(css, /--font-geist-serif:/);
-  assert.match(css, /font:13px\/1\.7 var\(--font-geist-serif\)/);
+  assert.match(css, /font:400 18px\/1\.55 var\(--font-geist-serif\)/);
   assert.match(css, /@font-face\{[^}]*src:url\([^)]*\.woff2/);
   for (const f of htmlFiles()) assert.doesNotMatch(readFileSync(join("out", f), "utf8"), /fonts\.(googleapis|gstatic)\.com/, f);
 });
@@ -111,7 +109,7 @@ test("no private strings in tracked files or git history", { skip: process.env.C
   assert.ok(line === 0, `git history has the term on line ${line}`);
 });
 test("no Partners on project or career pages", () => {
-  for (const r of ["/projects", "/projects/azure", "/projects/servicenow", "/projects/hyperv", "/projects/roluna", "/career"])
+  for (const r of ["/projects", "/projects/azure", "/projects/servicenow", "/projects/hyperv", "/career"])
     assert.ok(!/partners/i.test(visibleText(page(r))), r);
 });
 test("no mockup scaffolding", () => {

@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import { AzureBody } from "./azure.tsx";
 import { HypervBody } from "./hyperv.tsx";
-import { RolunaBody } from "./roluna.tsx";
 import { ServicenowBody } from "./servicenow.tsx";
 import { TechconceptsBody } from "./techconcepts.tsx";
 
@@ -11,5 +10,4 @@ export const PROJECT_BODIES: Record<string, ComponentType> = {
   azure: AzureBody,
   servicenow: ServicenowBody,
   hyperv: HypervBody,
-  roluna: RolunaBody,
 };

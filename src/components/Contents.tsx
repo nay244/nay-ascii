@@ -44,11 +44,11 @@ export function Contents({ toc }: { toc: TocEntry[] }) {
   return (
     <>
       <details className="toc-m">
-        <summary>on this page · {toc.length}</summary>
+        <summary>On this page</summary>
         <ol>{toc.map((h, i) => item(h, i, false))}</ol>
       </details>
       <aside className="toc" aria-label="On this page">
-        <span className="toc-head">on this page</span>
+        <span className="toc-head">On this page</span>
         <ol>{toc.map((h, i) => item(h, i, true))}</ol>
       </aside>
     </>

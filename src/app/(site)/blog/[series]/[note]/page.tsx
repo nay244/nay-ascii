@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contents } from "@/components/Contents";
-import { Trail } from "@/components/Trail";
 import { SERIES } from "@/content/blog";
 import type { Series } from "@/content/blog";
 import { pageMeta } from "@/lib/meta";
@@ -24,14 +23,10 @@ export async function generateMetadata({ params }: PageProps<"/blog/[series]/[no
 
 const noteHref = (s: Series, i: number) => `/blog/${s.id}/${s.notes[i].slug}`;
 
-// Which group a note falls in, and whether it starts one. A series without groups has neither.
-function groupOf(s: Series, i: number): { name: string | null; first: boolean } {
-  let from = 0;
-  for (const [name, count] of s.groups ?? []) {
-    if (i < from + count) return { name, first: i === from };
-    from += count;
-  }
-  return { name: null, first: false };
+// Which group a note falls in, for a series that has them.
+function groupOf(s: Series, i: number): string | undefined {
+  let end = 0;
+  return s.groups?.find(([, count]) => i < (end += count))?.[0];
 }
 
 export default async function NotePage({ params }: PageProps<"/blog/[series]/[note]">) {
@@ -45,23 +40,20 @@ export default async function NotePage({ params }: PageProps<"/blog/[series]/[no
   // "WGU · M.S. Data Analytics" is the WGU series; the name stands for it in the back link and the pager.
   const seriesName = splitTitle(s.title).code ?? s.title;
   const seriesHref = `/blog/${s.id}`;
-  // A WGU note's course code sits in the line above its title.
-  const whereText = [code, `note ${at + 1} of ${s.notes.length}`, groupOf(s, at).name].filter(Boolean).join(" · ");
+  // "Note 6 of 38, writing system", or "D204, note 1 of 11" where a course code leads.
+  const place = `ote ${at + 1} of ${s.notes.length}`;
+  const where = [code ? `${code}, n${place}` : `N${place}`, groupOf(s, at)].filter(Boolean).join(", ");
   const long = hasContents(toc, words);
   const prev = at > 0 ? splitTitle(s.notes[at - 1].title).name : null;
   const next = at < s.notes.length - 1 ? splitTitle(s.notes[at + 1].title).name : null;
 
   return (
     <div className="page-note">
-      <Link className="back" href={seriesHref}>← {seriesName}</Link>
-      <Trail
-        notes={s.notes.map((n, i) => ({ href: noteHref(s, i), title: n.title, first: groupOf(s, i).first }))}
-        current={at}
-        whereText={whereText}
-      />
-      <h1 className="n-title">{name}</h1>
+      <Link className="back" href={seriesHref}>Back to {seriesName}</Link>
+      <p className="soft where">{where}</p>
+      <h1>{name}</h1>
       {s.source && (
-        <p className="credit">
+        <p className="soft credit">
           Written by {s.source.author}, from <a href={s.source.url}>{s.source.name} ↗</a>
         </p>
       )}

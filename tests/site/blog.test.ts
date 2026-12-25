@@ -1,19 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SERIES } from "../../src/content/blog.ts";
 import { hasMockups, hrefs, mockData, page, visibleText } from "./helpers.ts";
 
-test("the front page has the post, then four series with counts", () => {
-  const html = page("/blog"), text = visibleText(html), h = hrefs(html);
-  assert.ok(h.includes("/blog/japan-2023/"));
-  assert.match(html, /data-piece="fuji-dawn-lake"/);
-  for (const s of ["japanese", "wgu", "az900", "data"]) assert.ok(h.includes(`/blog/${s}/`), s);
-  for (const c of ["38 notes", "11 notes", "5 notes", "3 notes"]) assert.ok(text.includes(c), c);
+test("the post, then four series, each with a picture and all its notes", () => {
+  const html = page("/blog"), links = hrefs(html), text = visibleText(html);
+  assert.deepEqual([...html.matchAll(/data-figure="([^"]+)"/g)].map((m) => m[1]), ["japan", "japanese", "wgu", "az900", "data"]);
+  assert.ok(links.includes("/blog/japan-2023/"));
+  for (const s of SERIES) {
+    assert.ok(links.includes(`/blog/${s.id}/`), s.id);
+    assert.ok(text.includes(`${s.notes.length} notes`), s.id);
+    assert.ok(text.includes(s.sum), s.id);
+    for (const n of s.notes) assert.ok(links.includes(`/blog/${s.id}/${n.slug}/`), n.slug);
+  }
+  assert.doesNotMatch(html, /data-piece=/);
 });
-test("each series runs its picked art, on the card and the page", () => {
-  const picks = { japanese: "autumn-pagoda-maples", wgu: "owl-blink", az900: "cloud-drift", data: "blog-data-notebook" };
-  for (const [s, piece] of Object.entries(picks)) {
-    assert.match(page("/blog"), new RegExp(`data-piece="${piece}"`), s);
-    assert.match(page(`/blog/${s}`), new RegExp(`data-piece="${piece}"`), s);
+test("the front page's names are links, and the notes start folded", () => {
+  const html = page("/blog");
+  assert.deepEqual([...html.matchAll(/<h2[^>]*><a[^>]*href="([^"]+)"/g)].map((m) => m[1]), ["/blog/japan-2023/", "/blog/japanese/", "/blog/wgu/", "/blog/az900/", "/blog/data/"]);
+  assert.equal([...html.matchAll(/<details>/g)].length, 4);
+  assert.ok(visibleText(html).includes("31 konbini visits and about $2,750 all in"));
+});
+test("each series page has its still picture, and no art", () => {
+  for (const s of ["japanese", "wgu", "az900", "data"]) {
+    assert.match(page(`/blog/${s}`), new RegExp(`data-figure="${s}"`), s);
+    assert.doesNotMatch(page(`/blog/${s}`), /data-piece=|class="pager"/, s);
   }
 });
 test("series copy matches the mockup", { skip: !hasMockups }, () => {
@@ -29,10 +40,10 @@ test("Japanese is grouped and credited", () => {
   for (const g of ["start here", "writing system", "grammar and pronunciation", "how to study", "questions"]) assert.ok(text.includes(g), g);
   assert.ok(text.includes("Morg Systems"));
 });
-test("series link to their notes and to the next series", () => {
+test("series link to their notes and back to the blog", () => {
   const h = hrefs(page("/blog/wgu"));
   assert.ok(h.includes("/blog/wgu/d204-the-data-analytics-journey/"));
-  assert.ok(h.includes("/blog/az900/") && h.includes("/blog/"));
+  assert.ok(h.includes("/blog/"));
 });
 test("the pages are titled, have one h1, and mark only the blog link as current", () => {
   const titles: Record<string, string> = { "/blog": "Blog", "/blog/japanese": "Japanese", "/blog/wgu": "WGU · M.S. Data Analytics", "/blog/az900": "AZ-900", "/blog/data": "Data analytics" };

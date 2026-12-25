@@ -15,16 +15,20 @@ test("home says what Nay wrote, and nothing removed", () => {
   assert.ok(!text.includes("nay naing"));
 });
 
-test("under the description, home says what Nay is working on, linked to it", () => {
+test("the role comes first, then the quote, then the links", () => {
+  const text = visibleText(page("/"));
+  const at = ["building the future for the people.", "Whenever you find yourself", "N.R. Walker (2016)", "LinkedIn", "GitHub"].map((words) => text.indexOf(words));
+  assert.ok(at.every((place, i) => place > (at[i - 1] ?? -1)), at.join());
+  assert.doesNotMatch(text, /Currently working on/);
+});
+
+test("Calcie is what Nay is building now, linked to the personal projects", () => {
   const html = page("/"), text = visibleText(html);
-  const at = text.indexOf("Currently working on TechConcepts");
-  assert.ok(at > text.indexOf("building the future for the people."), "not under the description");
-  assert.ok(at < text.indexOf("Whenever you find yourself"), "not above the quote");
-  const [link] = html.match(/<a[^>]*href="https:\/\/techconcepts\.naaay-naing\.workers\.dev"[^>]*>TechConcepts<\/a>/) ?? [];
-  assert.ok(link, "no TechConcepts link");
-  // It opens in a new tab, without handing the new tab a way back to this one.
-  assert.match(link, /target="_blank"/);
-  assert.match(link, /rel="noopener noreferrer"/);
+  assert.ok(text.includes("Now building Calcie An iPhone app for logging food, weight and workouts."));
+  const [link] = html.match(/<a[^>]*href="\/projects\/\?kind=personal"[^>]*>[\s\S]*?<\/a>/) ?? [];
+  assert.ok(link, "no link to the personal projects");
+  assert.match(link, /<img(?=[^>]*alt="Calcie[^"]+")(?=[^>]*width="644")(?=[^>]*height="1400")/);
+  assert.doesNotMatch(link, /loading="lazy"/);
 });
 
 test("the quote is word for word from the mockup", { skip: !hasMockups }, () => {
@@ -33,12 +37,12 @@ test("the quote is word for word from the mockup", { skip: !hasMockups }, () => 
   assert.ok(visibleText(page("/")).includes(quote));
 });
 
-// createPond throws without a canvas and a .hero inside the stage, and the koi steer around anything marked data-avoid.
-test("the stage holds the canvas, the intro and the header links, so the pond can start", () => {
-  const html = page("/"), at = html.indexOf('class="stage"');
-  assert.ok(at >= 0, "no .stage");
-  const stage = html.slice(at);
-  assert.match(stage, /<canvas[^>]*aria-hidden="true"/);
-  assert.match(stage, /<main class="hero">/);
-  assert.match(stage, /<nav[^>]*data-avoid/);
+test("the name is real text, and the koi are told where the words are", () => {
+  const html = page("/");
+  assert.match(html, /<h1(?=[^>]*data-drawn)[^>]*>Nay Naing<\/h1>/);
+  assert.equal([...html.matchAll(/data-calm/g)].length >= 2, true);
+});
+
+test("the water is one canvas, on every page, hidden from screen readers", () => {
+  for (const route of ["/", "/career"]) assert.equal([...page(route).matchAll(/<canvas[^>]*class="water"[^>]*aria-hidden="true"/g)].length, 1, route);
 });
