@@ -1,6 +1,5 @@
-import { Flow } from "@/components/Flow";
-import { firstFrame } from "@/lib/art/first-frame";
-import { Chips, Decisions } from "./parts";
+import { Steps } from "@/components/Steps";
+import { Decisions, Stack } from "./parts";
 
 // Server type, route, effect on production.
 const ROUTES = [
@@ -82,27 +81,22 @@ function Rows({ head, rows, long }: { head: string[]; rows: string[][]; long?: b
 export function HypervBody() {
   return (
     <>
-      <h3>How it ran</h3>
-      <Flow
-        piece="project-hyperv"
-        rows={20}
+      <h2>How it ran</h2>
+      <Steps
+        figure="hyperv"
         caption="Three teams · three phases"
-        fallback={firstFrame("project-hyperv", 46)}
         steps={[
           {
-            stop: "plan",
             name: "Plan",
             when: "phase 1 · before anything moved",
             children: <p>With the network, server and application teams: inventory every VM, map dependencies, build the Hyper-V cluster and sort servers into waves.</p>,
           },
           {
-            stop: "test",
             name: "Test",
             when: "phase 2 · wave 0, in the lab",
             children: <p>Clones of every OS and route went through the checks below, including a timed rollback, before the go/no-go for production.</p>,
           },
           {
-            stop: "execute",
             name: "Execute",
             when: "phase 3 · waves 1 to 5",
             children: <p>213 servers in all: non-production first, then over 200 production servers, lowest risk first. Zero production downtime, finished in May 2026, ahead of the November 14 deadline.</p>,
@@ -110,7 +104,7 @@ export function HypervBody() {
         ]}
       />
 
-      <h3>The plan for 213 servers</h3>
+      <h2>The plan for 213 servers</h2>
       <p>
         This is roughly how the move was planned, tested and run live. The total of 213 is exact. The batch sizes, timings and thresholds are approximate.
       </p>
@@ -119,7 +113,7 @@ export function HypervBody() {
         node at a time, and a server with no partner moves in a window agreed with its owner.
       </p>
 
-      <h3>Plan: know what’s moving</h3>
+      <h2>Plan: know what’s moving</h2>
       <Decisions
         items={[
           ["Inventory", "Export every VM from vCenter with its OS, firmware type, CPU, memory, disks, networks and snapshots. Reconcile it with the CMDB, so every server has a named owner and a criticality rating."],
@@ -128,32 +122,30 @@ export function HypervBody() {
           ["Conversion tool", "Options include Virtual Machine Manager’s conversion wizard, Windows Admin Center’s VM Conversion extension and restoring from a backup product. Each has limits, such as VMM needing the source powered off and not converting VMs on vSAN, so the tool is proven in the lab first."],
         ]}
       />
-      <p style={{ marginTop: 20 }}>Every server then gets one of five routes:</p>
+      <p>Every server then gets one of five routes:</p>
       <Rows head={["Server", "Route", "Effect on production"]} rows={ROUTES} long />
-      <p style={{ marginTop: 20 }}>The routes and dependency groups become waves, lowest risk first, moved in batches small enough to roll back in one window:</p>
+      <p>The routes and dependency groups become waves, lowest risk first, moved in batches small enough to roll back in one window:</p>
       <Rows head={["Wave", "Scope", "Size", "To move on"]} rows={WAVES} />
 
-      <h3>Test: prove it before production</h3>
+      <h2>Test: prove it before production</h2>
       <p>Each OS and route goes through the same checks in the lab, and each check needs evidence before the go/no-go for production.</p>
       <Rows head={["Check", "What passing looks like"]} rows={TESTS} />
 
-      <h3>Execute: the same runbook every time</h3>
+      <h2>Execute: the same runbook every time</h2>
       <Rows head={["When", "What happens"]} rows={RUNBOOK} />
-      <div style={{ marginTop: 24 }}>
-        <Decisions
-          items={[
-            ["Rollback", "The VMware original stays powered off and unchanged. Before users return, rolling back means stopping the Hyper-V copy, starting the original and rerunning the smoke test. After users return, new data lives only on the copy, so going back becomes a data decision with the owner. That’s why the go/no-go comes first."],
-            ["Stop rules", "A wave pauses on a major incident caused by the migration, a failed rollback, or the same smoke test failing on more than one server. The cause is fixed and added to the lab tests before the wave resumes."],
-            ["Finish", "After the last wave, backup and monitoring come off VMware, the hosts are decommissioned and the licenses end. The deadline was November 14, the contract renewal date, when VMware prices would have risen by over 180%. The project finished in May 2026, well ahead of it."],
-          ]}
-        />
-      </div>
+      <Decisions
+        items={[
+          ["Rollback", "The VMware original stays powered off and unchanged. Before users return, rolling back means stopping the Hyper-V copy, starting the original and rerunning the smoke test. After users return, new data lives only on the copy, so going back becomes a data decision with the owner. That’s why the go/no-go comes first."],
+          ["Stop rules", "A wave pauses on a major incident caused by the migration, a failed rollback, or the same smoke test failing on more than one server. The cause is fixed and added to the lab tests before the wave resumes."],
+          ["Finish", "After the last wave, backup and monitoring come off VMware, the hosts are decommissioned and the licenses end. The deadline was November 14, the contract renewal date, when VMware prices would have risen by over 180%. The project finished in May 2026, well ahead of it."],
+        ]}
+      />
 
-      <h3>Who does what</h3>
+      <h2>Who does what</h2>
       <Rows head={["Team", "Plan", "Test", "Execute"]} rows={TEAMS} />
 
-      <h3>Stack</h3>
-      <Chips items={["VMware", "Hyper-V"]} />
+      <h2>Stack</h2>
+      <Stack items={["VMware", "Hyper-V"]} />
     </>
   );
 }

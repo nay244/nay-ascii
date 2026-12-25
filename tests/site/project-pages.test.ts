@@ -3,42 +3,36 @@ import test from "node:test";
 import { blocksOf, hasMockups, hrefs, mockData, page, visibleText } from "./helpers.ts";
 
 const SLUGS = ["techconcepts", "azure", "servicenow", "hyperv"];
-// TechConcepts has a banner but no diagram.
-const WITH_DIAGRAMS = SLUGS.filter((s) => s !== "techconcepts");
 
 test("write-ups match the mockup, block by block", { skip: !hasMockups }, () => {
   const { PROJECTS } = mockData("projects-data.js", ["PROJECTS"]);
   for (const p of PROJECTS.filter((p: any) => p.id !== "roluna")) {
     const text = visibleText(page(`/projects/${p.id}`));
-    for (const block of blocksOf(p.body)) assert.ok(text.includes(block), `${p.id}: ${block}`);
+    // The old drawings and their captions are gone; every other word stays.
+    for (const block of blocksOf(p.body.replace(/<figure[\s\S]*?<\/figure>/g, ""))) assert.ok(text.includes(block), `${p.id}: ${block}`);
     assert.ok(text.includes(visibleText(p.lede)));
   }
 });
 
-test("each page has its diagrams", () => {
-  const want = {
-    azure: ["project-azure", "project-azure-before", "project-azure-after"],
-    servicenow: ["project-servicenow", "project-servicenow-stages"],
-    hyperv: ["project-hyperv"],
-  };
-  for (const [s, pieces] of Object.entries(want)) for (const piece of pieces) assert.match(page(`/projects/${s}`), new RegExp(`data-piece="${piece}"`), piece);
+test("each write-up has its still pictures, once each, and no animated ones", () => {
+  const want = { azure: ["azure-before", "azure"], servicenow: ["servicenow"], hyperv: ["hyperv"], techconcepts: ["techconcepts"] };
+  for (const [s, figures] of Object.entries(want)) {
+    const html = page(`/projects/${s}`);
+    assert.deepEqual([...html.matchAll(/data-figure="([^"]+)"/g)].map((m) => m[1]), figures, s);
+    assert.doesNotMatch(html, /data-piece=|class="pager"/, s);
+  }
 });
 
-test("diagram labels are in the HTML, so they read without JavaScript", () => {
-  const azure = visibleText(page("/projects/azure"));
-  for (const l of ["Azure Migration", "inside zone", "vendor zone", "NETHUB VNET", "3 different next hops", "1 next hop for every spoke: the ILB"]) assert.ok(azure.includes(l), l);
-  const sn = page("/projects/servicenow");
-  assert.match(sn, /<li[^>]*data-stop="7"/);
-  for (const l of ["ServiceNow ETL", "reads via data gateway"]) assert.ok(visibleText(sn).includes(l), l);
-  assert.ok(visibleText(page("/projects/hyperv")).includes("zero downtime"));
+test("one link leads back to all projects", () => {
+  for (const s of SLUGS) assert.equal([...page(`/projects/${s}`).matchAll(/<a\b[^>]*href="\/projects\/"[^>]*>All projects<\/a>/g)].length, 1, s);
 });
 
-test("diagrams size their text without JavaScript, and art stays hidden from screen readers", () => {
-  for (const s of WITH_DIAGRAMS) {
-    const html = page(`/projects/${s}`), boxes = [...html.matchAll(/<div[^>]*data-piece=[^>]*>/g)];
-    assert.ok(boxes.length >= 1, s);
-    for (const [box] of boxes) assert.match(box, /aria-hidden="true"/, s);
-    assert.match(html, /font-size:calc\(100cqw/, s);
+test("headings step down one level at a time", () => {
+  for (const s of SLUGS) {
+    const levels = [...page(`/projects/${s}`).matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    assert.equal(levels[0], 1, s);
+    assert.equal(levels.filter((level) => level === 1).length, 1, s);
+    levels.forEach((level, i) => assert.ok(i === 0 || level <= levels[i - 1] + 1, `${s}: h${levels[i - 1]} then h${level}`));
   }
 });
 

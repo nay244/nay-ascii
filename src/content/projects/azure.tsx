@@ -1,5 +1,5 @@
-import { Diagram } from "@/components/Diagram";
-import { Chips, Decisions } from "./parts";
+import { FIGURES } from "@/components/figures";
+import { Decisions, Stack } from "./parts";
 
 // Area, before, after.
 const CHANGES = [
@@ -11,34 +11,26 @@ const CHANGES = [
   ["Firewall policy", "Panorama 4-zone template stack", "New Panorama 2-zone template stack"],
 ];
 
+const Before = FIGURES["azure-before"], After = FIGURES.azure;
+
 export function AzureBody() {
   return (
     <>
-      <h3>Overview</h3>
+      <h2>Overview</h2>
       <p>
         A network infrastructure project modernising a production Azure NETHUB environment. The existing design used two PAN-OS firewalls in an Active-Passive HA pair
         with four discrete network zones (Outside, DMZ, Inside, Vendor) and per-zone floating IPs as next hops for all spoke VNETs. The new design replaces this with
         three PAN-OS firewalls running Active-Active-Active behind an Azure Standard Internal Load Balancer, collapsing to two zones and a single ILB next-hop IP for
         every spoke.
       </p>
-      <figure className="panel" style={{ marginTop: 12 }}>
-        <figcaption style={{ color: "var(--faint)" }}>One load balancer · three firewalls</figcaption>
-        <Diagram piece="project-azure" cols={62} rows={19} />
-      </figure>
 
-      <h3>Before and after</h3>
-      <div className="diagram">
-        <figure className="panel before">
-          <figcaption>Before · active-passive · 4 zones</figcaption>
-          <Diagram piece="project-azure-before" cols={46} rows={38} />
-        </figure>
-        <figure className="panel after">
-          <figcaption>After · active-active-active · 2 zones</figcaption>
-          <Diagram piece="project-azure-after" cols={46} rows={38} />
-        </figure>
+      <h2>Before and after</h2>
+      <div className="pair">
+        <Before />
+        <After />
       </div>
 
-      <h3>Architecture changes</h3>
+      <h2>Architecture changes</h2>
       <table>
         <thead>
           <tr>
@@ -57,11 +49,11 @@ export function AzureBody() {
           ))}
         </tbody>
       </table>
-      <p className="note" style={{ marginTop: 12 }}>
+      <p>
         <strong>Unchanged:</strong> Gateway Subnet, ExpressRoute circuits (×2 via Equinix Cloud Exchange), VNet peerings, Application Gateway (WAF).
       </p>
 
-      <h3>Key design decisions</h3>
+      <h2>Key design decisions</h2>
       <Decisions
         items={[
           [
@@ -79,8 +71,8 @@ export function AzureBody() {
         ]}
       />
 
-      <h3>Stack</h3>
-      <Chips items={["PAN-OS", "Panorama", "Azure Virtual Network", "Azure Internal Load Balancer", "Azure NAT Gateway", "ExpressRoute", "Azure Route Tables", "Bitbucket"]} />
+      <h2>Stack</h2>
+      <Stack items={["PAN-OS", "Panorama", "Azure Virtual Network", "Azure Internal Load Balancer", "Azure NAT Gateway", "ExpressRoute", "Azure Route Tables", "Bitbucket"]} />
     </>
   );
 }

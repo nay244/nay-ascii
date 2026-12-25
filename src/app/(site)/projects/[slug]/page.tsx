@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Facts } from "@/components/Facts";
-import { FIGURES } from "@/components/figures";
 import { PROJECT_BODIES } from "@/content/projects/bodies";
 import { getProject, WRITEUPS } from "@/content/projects";
 import { pageMeta } from "@/lib/meta";
@@ -24,20 +23,15 @@ export default async function Project({ params }: PageProps<"/projects/[slug]">)
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) notFound();
-  const Body = PROJECT_BODIES[p.slug], Figure = FIGURES[p.figure];
+  const Body = PROJECT_BODIES[p.slug];
 
   return (
     <div className="page-project">
       <Link className="back" href="/projects">All projects</Link>
-      <section className="hero">
-        <div>
-          <h1 className="p-title">{p.title}</h1>
-          <p className="p-sum">{p.lede}</p>
-        </div>
-        <Figure />
-      </section>
+      <h1>{p.title}</h1>
+      <p className="big">{p.lede}</p>
       <Facts items={p.facts} />
-      <article className="prose">
+      <article>
         <Body />
       </article>
     </div>
