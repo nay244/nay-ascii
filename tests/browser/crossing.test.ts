@@ -132,3 +132,55 @@ test("Back from a note finds its list still open, and the visitor where they wer
     await tab.until("location.search === ''", 3000);
   }
 });
+
+const PICK = (name: string) => `[...document.querySelectorAll('[role=tab]')].find((t) => t.textContent === '${name}').click()`;
+const OPEN = "document.querySelector('[role=tabpanel]:not([hidden])')";
+const settled = (name: string) => `document.querySelector('[role=tab][aria-selected=true]')?.textContent === '${name}' && [...document.querySelectorAll('[role=tabpanel]')].every((p) => p.style.opacity === '')`;
+// Notes the lowest opacity that the open tab's projects, and the page around them, reach from now on.
+const watchTabs = (tab: Tab) => tab.eval(`window.low = { panel: 1, page: 1 }; new MutationObserver(() => {
+  low.panel = Math.min(low.panel, getComputedStyle(${OPEN}).opacity); low.page = Math.min(low.page, getComputedStyle(document.querySelector('main')).opacity);
+}).observe(document.body, { subtree: true, attributes: true }); 0`);
+const tabsWork = "Object.keys(document.querySelector('main [role=tab]') ?? {}).some((key) => key.startsWith('__react'))";
+
+test("switching project tabs crosses like a page change, and leaves the title and tabs in place", async () => {
+  await using tab = await site.open("/projects/", VIEW);
+  await tab.until(`${POND} && ${tabsWork}`);
+  for (const name of ["Personal", "Professional"]) {
+    await watchTabs(tab);
+    await tab.eval(PICK(name));
+    await tab.until(`low.panel === 0 && ${settled(name)}`, 5000);
+    assert.equal(await tab.eval("low.page"), 1);
+  }
+  assert.deepEqual(tab.errors, []);
+});
+
+test("the projects link in the header crosses from Personal to Professional", async () => {
+  await using tab = await site.open("/projects/?kind=personal", VIEW);
+  await tab.until(`${POND} && ${tabsWork} && ${settled("Personal")}`);
+  await watchTabs(tab);
+  await tab.eval(`${link("projects/")}.click()`);
+  await tab.until(`low.panel === 0 && ${settled("Professional")}`, 5000);
+});
+
+test("quick tab switches, and leaving in the middle of one, end on a readable page", async () => {
+  await using tab = await site.open("/projects/", VIEW);
+  await tab.until(`${POND} && ${tabsWork}`);
+  for (const name of ["Personal", "Professional", "Personal"]) await tab.eval(`${PICK(name)}; new Promise((r) => setTimeout(r, 150))`);
+  await tab.until(settled("Personal"), 5000);
+  await tab.eval(`${PICK("Professional")}; new Promise((r) => setTimeout(r, 200))`);
+  await tab.eval(`${link("blog/")}.click()`);
+  await tab.until(readable("/blog/"));
+  await tab.eval("history.back()");
+  await tab.until(`${readable("/projects/")} && ${settled("Professional")}`);
+});
+
+test("tabs switch at once for less motion, and without WebGL", async () => {
+  for (const [where, options] of [[site, { ...VIEW, reduced: true }], [plain, VIEW]] as const) {
+    await using tab = await where.open("/projects/", options);
+    await tab.until(tabsWork);
+    await watchTabs(tab);
+    await tab.eval(PICK("Personal"));
+    await tab.until(settled("Personal"));
+    assert.equal(await tab.eval("low.panel"), 1);
+  }
+});

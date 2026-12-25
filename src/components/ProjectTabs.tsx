@@ -1,7 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { leaveWords, swapWords } from "@/components/Water";
 import type { Kind } from "@/content/projects";
 
 type Groups = Record<Kind, ReactNode>;
@@ -36,7 +37,21 @@ function Tabs({ open, groups, onPick }: { open: Kind; groups: Groups; onPick?: (
 // The open tab lives in the address, so Home can link to one and Back returns to it.
 function AddressedTabs({ groups }: { groups: Groups }) {
   const open: Kind = useSearchParams().get("kind") === "personal" ? "personal" : "professional";
-  return <Tabs open={open} groups={groups} onPick={(kind) => window.history.replaceState(null, "", window.location.pathname + (kind === "personal" ? "?kind=personal" : ""))} />;
+  const shown = useRef(open);
+
+  // The dots carry one tab's words to the other's, as they do between pages.
+  useLayoutEffect(() => {
+    if (shown.current !== open) swapWords("[role=tabpanel]:not([hidden])");
+    shown.current = open;
+  }, [open]);
+
+  function pick(kind: Kind) {
+    if (kind === open) return;
+    leaveWords();
+    window.history.replaceState(null, "", window.location.pathname + (kind === "personal" ? "?kind=personal" : ""));
+  }
+
+  return <Tabs open={open} groups={groups} onPick={pick} />;
 }
 
 // One group of projects at a time. The address isn't known when the page is built, so the HTML holds the fallback:
