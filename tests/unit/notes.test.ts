@@ -71,7 +71,7 @@ test("a title splits into its code and its name", () => {
 test("the Japan 2023 post links to its own page", () => {
   assert.equal(POSTS.length, 1);
   assert.equal(POSTS[0].href, "/blog/japan-2023/");
-  assert.equal(POSTS[0].piece, "fuji-dawn-lake");
+  assert.equal(POSTS[0].figure, "japan");
   assert.ok(!("art" in POSTS[0]));
 });
 
