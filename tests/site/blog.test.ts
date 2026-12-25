@@ -1,18 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SERIES } from "../../src/content/blog.ts";
 import { hasMockups, hrefs, mockData, page, visibleText } from "./helpers.ts";
 
-test("the front page has the post, then four series with counts", () => {
-  const html = page("/blog"), text = visibleText(html), h = hrefs(html);
-  assert.ok(h.includes("/blog/japan-2023/"));
-  assert.match(html, /data-piece="fuji-dawn-lake"/);
-  for (const s of ["japanese", "wgu", "az900", "data"]) assert.ok(h.includes(`/blog/${s}/`), s);
-  for (const c of ["38 notes", "11 notes", "5 notes", "3 notes"]) assert.ok(text.includes(c), c);
+test("the post, then four series, each with a picture and all its notes", () => {
+  const html = page("/blog"), links = hrefs(html), text = visibleText(html);
+  assert.deepEqual([...html.matchAll(/data-figure="([^"]+)"/g)].map((m) => m[1]), ["japan", "japanese", "wgu", "az900", "data"]);
+  assert.ok(links.includes("/blog/japan-2023/"));
+  for (const s of SERIES) {
+    assert.ok(links.includes(`/blog/${s.id}/`), s.id);
+    assert.ok(text.includes(`${s.notes.length} notes`), s.id);
+    assert.ok(text.includes(s.sum), s.id);
+    for (const n of s.notes) assert.ok(links.includes(`/blog/${s.id}/${n.slug}/`), n.slug);
+  }
+  assert.doesNotMatch(html, /data-piece=/);
 });
-test("each series runs its picked art, on the card and the page", () => {
+test("the front page's names are links, and the notes start folded", () => {
+  const html = page("/blog");
+  assert.deepEqual([...html.matchAll(/<h2[^>]*><a[^>]*href="([^"]+)"/g)].map((m) => m[1]), ["/blog/japan-2023/", "/blog/japanese/", "/blog/wgu/", "/blog/az900/", "/blog/data/"]);
+  assert.equal([...html.matchAll(/<details>/g)].length, 4);
+  assert.ok(visibleText(html).includes("31 konbini visits and about $2,750 all in"));
+});
+test("each series page runs its picked art", () => {
   const picks = { japanese: "autumn-pagoda-maples", wgu: "owl-blink", az900: "cloud-drift", data: "blog-data-notebook" };
   for (const [s, piece] of Object.entries(picks)) {
-    assert.match(page("/blog"), new RegExp(`data-piece="${piece}"`), s);
     assert.match(page(`/blog/${s}`), new RegExp(`data-piece="${piece}"`), s);
   }
 });
