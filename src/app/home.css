@@ -1,39 +1,41 @@
-/* Home's rules, ported from the mockup. The header, the toggle and the phone header are shared. */
+/* One screen of water, with the words low down and Calcie coming up out of it. */
 .page-home {
-  /* The whole first screen is water. */
-  .stage { position: relative; height: 100dvh; min-height: 520px; overflow: hidden; background: var(--pond); cursor: crosshair; user-select: none; }
-  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  position: relative; height: 100svh; min-height: 560px; cursor: crosshair;
 
-  /* Here the header floats over the water instead of sitting above the page. */
-  .hdr { position: absolute; top: 0; left: 0; right: 0; cursor: auto; }
+  /* The name shows as text until the pond draws it in the same place, and stays where there's no pond. The pond reads its size
+     and place from here. Hidden by opacity, so it's still read aloud. */
+  h1 { position: absolute; left: var(--side); top: calc(47svh - .775em); margin-left: -.03em; font-size: min(18.4vw, 50svh); font-weight: 400; line-height: .84; letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
 
-  /* All of the home text looks like the title. */
-  .hero { position: absolute; left: 20vw; bottom: 200px; width: min(60vw, 54rem); font-size: 15px; font-weight: 500; line-height: max(22px, 3vh); color: var(--hero); pointer-events: none; }
-  .hero h1 { font: inherit; margin: 0; }
-  .hero p { margin: 0; }
-  /* The quote hangs off a column of dots, like the dotted rules on the other pages. */
-  .quote { margin: 14px 0 0; padding-left: 14px; background: radial-gradient(circle, var(--rule-dot) 0.9px, transparent 1.2px) left top / 4px 4px repeat-y; }
-  .quote footer { margin-top: 2px; }
-  .links { display: flex; gap: 18px; margin-top: 12px; }
-  /* Links match the text, so hovering is what shows they're links. */
-  .links a { color: inherit; text-decoration: none; pointer-events: auto; cursor: pointer; }
-  .links a:hover { text-decoration: underline; }
-  /* The project link sits inside a sentence with no arrow, so a dotted underline shows it's a link. */
-  .now a { color: inherit; pointer-events: auto; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-  .now a:hover { text-decoration-style: solid; }
+  .intro { position: absolute; left: var(--side); bottom: clamp(28px, 6vh, 64px); width: min(43vw, 600px); }
+  .big { font-size: clamp(20px, min(2vw, 3.2vh), 30px); }
+  blockquote { margin: clamp(12px, 2vh, 20px) 0; font-size: clamp(15px, 1.9vh, 17px); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+  footer { margin-top: 4px; }
 
-  /* On a large monitor the text grows to 18px, and 3vh would spread its lines too far apart. */
-  @media (min-width: 1800px) {
-    .hero { font-size: clamp(15px, 7.9px + 0.395vw, 18px); line-height: 1.6; }
+  /* What Nay is building now: the app itself. */
+  .now { position: absolute; right: var(--side); bottom: 0; height: 39vh; display: flex; align-items: flex-end; gap: clamp(20px, 2.6vw, 40px); text-decoration: none; overflow: hidden; }
+  .now .say { display: block; width: 13.5em; padding-bottom: clamp(28px, 6vh, 64px); line-height: 1.4; }
+  .now .say > span { display: block; }
+  .now .icon { display: none; }
+  .now small { display: block; font-size: 16px; color: var(--soft); }
+  .now b { display: block; font-size: clamp(30px, 3vw, 44px); font-weight: 500; line-height: 1.15; letter-spacing: -.03em; margin-bottom: 6px; }
+  .now img { align-self: flex-start; width: clamp(200px, 17.5vw, 270px); height: auto; border-radius: 13% / 6%; border: 5px solid #0b0d10; }
+  .now:hover b { text-decoration: underline 2px; text-underline-offset: 5px; }
+  /* The link clips the phone at the window's edge, so its focus ring is drawn inside it. */
+  .now:focus-visible { outline-offset: -3px; }
+
+  @media (max-width: 1099px) {
+    min-height: 720px; display: flex; flex-direction: column; justify-content: flex-end; gap: 26px; padding: 0 var(--side) 28px;
+    .intro, .now { position: static; width: auto; max-width: 620px; }
+    .now { height: auto; }
+    .now img { display: none; }
+    .now .say { display: flex; align-items: center; gap: 14px; width: auto; padding: 0; font-size: 16px; }
+    .now .icon { display: block; width: 62px; flex: none; }
+    .now b { font-size: 24px; margin: 0; }
+    .now small { font-size: 14px; line-height: 1.2; }
   }
-  @media (max-width: 1023px) {
-    .hero { left: 24px; right: 24px; bottom: 48px; width: auto; font-size: 14px; line-height: 1.6; }
-  }
-  @media (max-width: 1023px) and (max-height: 640px) {
-    .hero { bottom: 32px; }
-  }
-  /* The quote's longest line doesn't fit a phone, so there it wraps on its own. */
-  @media (max-width: 520px) {
-    .quote br { display: none; }
+  /* A phone: the name on two lines, each word its own. */
+  @media (max-width: 519px) {
+    h1 { top: calc(27svh - .775em); width: min-content; font-size: 34.6vw; white-space: normal; }
   }
 }
+:root[data-pond] .page-home h1 { opacity: 0; }
