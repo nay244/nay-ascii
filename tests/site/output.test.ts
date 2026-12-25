@@ -70,7 +70,7 @@ test("the library's license ships, and no unpicked art does", () => {
 test("every page gets Geist Serif, served from the site itself", () => {
   const css = readdirSync("out/_next", { recursive: true }).map(String).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join("out/_next", f), "utf8")).join("");
   assert.match(css, /--font-geist-serif:/);
-  assert.match(css, /font:13px\/1\.7 var\(--font-geist-serif\)/);
+  assert.match(css, /font:400 18px\/1\.55 var\(--font-geist-serif\)/);
   assert.match(css, /@font-face\{[^}]*src:url\([^)]*\.woff2/);
   for (const f of htmlFiles()) assert.doesNotMatch(readFileSync(join("out", f), "utf8"), /fonts\.(googleapis|gstatic)\.com/, f);
 });

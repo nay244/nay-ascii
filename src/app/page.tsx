@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 import { PondStage } from "@/components/PondStage";
 import { TECHCONCEPTS_URL } from "@/content/projects/techconcepts";
 import "./home.css";
@@ -7,7 +6,6 @@ export default function Home() {
   return (
     <div className="page-home">
       <PondStage>
-        <Header />
         <main className="hero">
           <h1>Nay Naing</h1>
           <p>Security Engineer / Data Analyst, passionate about building the future for the people.</p>

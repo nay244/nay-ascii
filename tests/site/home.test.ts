@@ -33,12 +33,11 @@ test("the quote is word for word from the mockup", { skip: !hasMockups }, () => 
   assert.ok(visibleText(page("/")).includes(quote));
 });
 
-// createPond throws without a canvas and a .hero inside the stage, and the koi steer around anything marked data-avoid.
-test("the stage holds the canvas, the intro and the header links, so the pond can start", () => {
+// createPond throws without a canvas and a .hero inside the stage.
+test("the stage holds the canvas and the intro, so the pond can start", () => {
   const html = page("/"), at = html.indexOf('class="stage"');
   assert.ok(at >= 0, "no .stage");
   const stage = html.slice(at);
   assert.match(stage, /<canvas[^>]*aria-hidden="true"/);
   assert.match(stage, /<main class="hero">/);
-  assert.match(stage, /<nav[^>]*data-avoid/);
 });

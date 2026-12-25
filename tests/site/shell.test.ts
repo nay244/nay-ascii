@@ -24,9 +24,11 @@ test("the site icon is the N and a half with no ground, black or white by the sy
 test("every page has the logo as its way home and no home tab, and marks its section", () => {
   const inner = page("/projects"), home = page("/");
   for (const html of [inner, home]) {
-    assert.match(html, /<a(?=[^>]*class="logo")(?=[^>]*href="\/")(?=[^>]*aria-label="Home")(?=[^>]*data-avoid)[^>]*><svg/);
+    assert.match(html, /<a(?=[^>]*class="logo")(?=[^>]*href="\/")(?=[^>]*aria-label="Home")[^>]*><svg/);
+    assert.equal(html.split("<header").length, 2);
     assert.doesNotMatch(html, />home<\/a>|class="brand"/);
   }
+  assert.deepEqual([...home.matchAll(/<a[^>]*>(projects|blog|career)<\/a>/g)].map((m) => m[1]), ["projects", "blog", "career"]);
   assert.doesNotMatch(home, /aria-current/);
   assert.match(inner, /<a(?=[^>]*aria-current="page")(?=[^>]*href="\/projects\/")[^>]*>projects<\/a>/);
   assert.equal([...inner.matchAll(/aria-current/g)].length, 1);

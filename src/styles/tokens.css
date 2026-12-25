@@ -1,18 +1,19 @@
+/* Home's water and every other page's ground share these. Night is the default; the theme script sets data-theme. */
 :root {
   color-scheme: dark;
-  --logo: #fff; --pond: #1a1917; --hero: #e6e9f2; --link: rgba(230, 233, 242, 0.62); --text: rgba(230, 233, 242, 0.8); --soft: rgba(230, 233, 242, 0.62); --faint: rgba(230, 233, 242, 0.52);
-  --rule: rgba(230, 233, 242, 0.09); --rule-dot: rgba(230, 233, 242, 0.24); --card: rgba(230, 233, 242, 0.025); --card-line: rgba(230, 233, 242, 0.09); --card-hover: rgba(143, 183, 255, 0.42);
-  --focus: #8fb7ff; --work: #8fb7ff; --personal: #ff8a66; --todo: #ff8a66;
-  --c-fw: #ff6a3d; --c-lb: #8fb7ff; --c-ok: #7db57d; --c-dmz: #f2b84b; --c-ven: #ff8fb1; --plate: #201f1d;
-  --bar: #5f8de0; --stop: #ff6a3d;
+  --bg: #0c2b31; --ink: #f3f1e4; --soft: #b4c6c0; --wet: #4f8f92; --on-red: #14161a;
+  --white: #f6f0e1; --red: #ff5a2e; --sumi: #122024; --lotus: #ff9dc0; --pad: #58a878; --gold: #ffc945; --fin: #f3d9c6;
+  /* The old pages' names, until each page is rebuilt. */
+  --logo: var(--ink); --pond: var(--bg); --hero: var(--ink); --link: var(--ink); --text: var(--ink); --faint: var(--soft); --rule: color-mix(in srgb, var(--ink) 20%, transparent);
+  --rule-dot: var(--rule); --card: color-mix(in srgb, var(--ink) 7%, transparent); --card-line: var(--rule); --card-hover: var(--soft); --focus: var(--gold); --work: var(--red); --personal: var(--red);
+  --todo: var(--red); --c-fw: var(--red); --c-lb: var(--ink); --c-ok: var(--pad); --c-dmz: var(--gold); --c-ven: var(--lotus); --plate: var(--bg); --bar: var(--red); --stop: var(--red);
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --logo: #000; --pond: #eef2f4; --hero: #1f2933; --link: rgba(31, 41, 51, 0.62); --text: rgba(31, 41, 51, 0.84); --soft: rgba(31, 41, 51, 0.72); --faint: rgba(31, 41, 51, 0.62);
-  --rule: rgba(31, 41, 51, 0.1); --rule-dot: rgba(31, 41, 51, 0.28); --card: rgba(255, 255, 255, 0.5); --card-line: rgba(31, 41, 51, 0.1); --card-hover: rgba(61, 111, 182, 0.45);
-  --focus: #3d6fb6; --work: #3d6fb6; --personal: #c8481f; --todo: #c8481f;
-  --c-fw: #d24a26; --c-lb: #3d6fb6; --c-ok: #3d7a4b; --c-dmz: #a8700c; --c-ven: #c4466e; --plate: #f7f9fa;
-  --bar: #3d6fb6; --stop: #d24a26;
+  --bg: #b9dccb; --ink: #0c2b31; --soft: #2f534f; --wet: #6fae9f; --on-red: #fff;
+  --white: #fffaf0; --red: #cc3610; --sumi: #16282c; --lotus: #d94f86; --pad: #2b7d55; --gold: #8a5200; --fin: #fff3e6;
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--pond); color: var(--hero); font: 13px/1.7 var(--font-geist-serif), serif; }
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--bg); --side: clamp(20px, 5vw, 88px); }
+body { margin: 0; color: var(--ink); font: 400 18px/1.55 var(--font-geist-serif), Georgia, serif; overflow-x: clip; }
+@media (max-width: 820px) { body { font-size: 17px; } }

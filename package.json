@@ -12,7 +12,8 @@
     "lint": "eslint",
     "test": "NEXT_PUBLIC_BASE_PATH= node --test \"tests/unit/**/*.test.ts\"",
     "test:site": "node --test \"tests/site/**/*.test.ts\"",
-    "verify": "next build && eslint && npm test && npm run test:site",
+    "test:browser": "node --test \"tests/browser/**/*.test.ts\"",
+    "verify": "next build && eslint && npm test && npm run test:site && npm run test:browser",
     "deploy": "NEXT_PUBLIC_BASE_PATH= npm run verify && wrangler deploy"
   },
   "dependencies": {
