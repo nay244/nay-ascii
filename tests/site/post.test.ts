@@ -15,14 +15,18 @@ test("the corrected headings are in place", () => {
   const text = visibleText(page("/blog/japan-2023"));
   for (const d of ["Tokyo day 8 · Oct 29", "Tokyo day 10 · Oct 31", "Nikko day 13 · Nov 3"]) assert.ok(text.includes(d), d);
 });
-test("the map keeps its stops, and the numbers stay", () => {
-  const html = page("/blog/japan-2023"), text = visibleText(html);
-  for (const s of ["Kanazawa", "Hakone", "~$68", "~$2,750"]) assert.ok(text.includes(s), s);
-  assert.match(html, /data-piece="fuji-dawn-lake"/);
-  assert.match(html, /data-art="japan-route"/);
-  assert.equal((html.match(/class="lbl[^"]*todo[^"]*"[^>]*>\?</g) ?? []).length, 2);
-  // Nothing else on the page, scripts included, is marked as still to fill in.
-  assert.equal((html.match(/class="[^"]*todo/g) ?? []).length, 2);
+test("the Japan map is still, and keeps its stops", () => {
+  const html = page("/blog/japan-2023");
+  assert.match(html, /data-figure="japan-map"/);
+  assert.doesNotMatch(html, /data-piece=|data-art=/);
+  for (const s of ["Tokyo", "Nikko", "Kanazawa", "Hakone", "Kyoto", "Osaka", "Nara"]) assert.match(html, new RegExp(`<text[^>]*>${s}</text>`), s);
+  // The two stops still to be named, and nothing else on the page, are marked as such.
+  assert.equal((html.match(/<text[^>]*class="[^"]*\btodo\b[^"]*"[^>]*>\?</g) ?? []).length, 2);
+  assert.equal((html.match(/class="[^"]*\btodo\b/g) ?? []).length, 2);
+});
+test("the numbers stay", () => {
+  const text = visibleText(page("/blog/japan-2023"));
+  for (const s of ["~$68", "~$2,750", "$1,250", "~$290.80", "¥12,122 spent", "¥1,212 spent"]) assert.ok(text.includes(s), s);
 });
 test("each bar shows its share, and the facts read label first", { skip: !hasMockups }, () => {
   const { SPEND } = mockData("post.html", ["SPEND"], "const days");
@@ -31,13 +35,11 @@ test("each bar shows its share, and the facts read label first", { skip: !hasMoc
   assert.equal([...html.matchAll(/class="bar" style="[^"]*--p:\s*[\d.]+/g)].length, SPEND.length);
   assert.ok(text.includes("days 15 total spent ~$2,750 avg. spent per day ~$68 konbinis visited 31"));
 });
-test("each day and its stop are paired, and the unnamed stops stay unnamed", () => {
+test("the log has all fifteen days, and headings go down without a gap", () => {
   const html = page("/blog/japan-2023");
-  for (const place of ["Tokyo", "Nikko", "Kanazawa", "Hakone", "Kyoto", "Osaka", "Nara"]) {
-    assert.match(html, new RegExp(`<span[^>]*class="lbl[^"]*"[^>]*data-stop="${place}"[^>]*>${place}<`), place);
-  }
-  assert.equal([...html.matchAll(/<li[^>]*data-stop="[A-Z][a-z]+"/g)].length, 15);
-  assert.equal([...html.matchAll(/<span[^>]*class="lbl[^"]*"[^>]*data-stop=/g)].length, 7);
+  assert.equal([...html.matchAll(/class="place">/g)].length, 15);
+  const levels = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  levels.forEach((level, i) => assert.ok(level <= (levels[i - 1] ?? 0) + 1, `h${levels[i - 1]} then h${level}`));
 });
 test("the page is titled, has one h1, and marks only the blog link as current", () => {
   const html = page("/blog/japan-2023");
