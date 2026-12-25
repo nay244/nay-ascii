@@ -1,52 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Art } from "@/components/Art";
-import { Facts } from "@/components/Facts";
+import { Entry } from "@/components/Entry";
 import { POSTS, SERIES } from "@/content/blog";
 import "./blog.css";
 
 export const metadata: Metadata = { title: "Blog" };
 
+const [japan] = POSTS;
+
 export default function Blog() {
   return (
     <div className="page-blog">
-      <h1 className="page-title">blog</h1>
-      <p className="page-lede">Less techy, more fun. Writing on learning, travel and life, plus the notes I keep while studying.</p>
-      <h3 className="sec">latest post</h3>
-      {POSTS.map((p) => (
-        <Link className="card feature" href={p.href} key={p.href}>
-          <Art piece={p.piece} className="art" />
-          {/* A <div>, because the facts are a list and can't sit in a <span>. */}
-          <div className="body">
-            <span className="top-line">
-              <span className="kind personal">{p.tag}</span>
-              <span className="dates">{p.when}</span>
-            </span>
-            <span className="title">{p.title}</span>
-            <span className="sum">{p.sum}</span>
-            {/* The post's facts are written number first, label second; Facts takes the label first and the stylesheet puts the number on top. */}
-            <Facts items={p.facts.map(([number, label]): [string, string] => [label, number])} />
-            <span className="more">read the post →</span>
-          </div>
-        </Link>
+      <h1>Blog</h1>
+      <p className="lede">Less techy, more fun. Writing on learning, travel and life, plus the notes I keep while studying.</p>
+      {/* A shorter title and summary than the post's own. */}
+      <Entry title="Japan, 2023" href={japan.href} figure={japan.figure}>
+        <p>More than two years of talking and planning, then 15 days, 31 konbini visits and about $2,750 all in.</p>
+        <p className="soft">October 22 to November 5, 2023</p>
+        <Link href={japan.href}>Read the post</Link>
+      </Entry>
+      {SERIES.map((s) => (
+        <Entry key={s.id} title={s.title} href={`/blog/${s.id}`} figure={s.figure}>
+          <p>{s.sum}</p>
+          <details>
+            <summary>{`${s.notes.length} notes`}</summary>
+            <ul>
+              {/* Not prefetched: opening a list would fetch every note on it. */}
+              {s.notes.map((n) => <li key={n.slug}><Link href={`/blog/${s.id}/${n.slug}`} prefetch={false}>{n.title}</Link></li>)}
+            </ul>
+          </details>
+        </Entry>
       ))}
-      <h3 className="sec">notes</h3>
-      <ul className="series">
-        {SERIES.map((s) => (
-          <li key={s.id}>
-            <Link className="card" href={`/blog/${s.id}`}>
-              <Art piece={s.piece} className="art" />
-              <span className="body">
-                <span className="top-line">
-                  <span className="title">{s.title}</span>
-                  <span className="count">{s.notes.length} notes</span>
-                </span>
-                <span className="sum">{s.sum}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
