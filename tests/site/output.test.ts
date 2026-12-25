@@ -61,11 +61,9 @@ test("every root-relative link and image carries the base path", { skip: BASE_PA
     }
   }
 });
-test("the library's license ships, and no unpicked art does", () => {
-  for (const f of ["ascii-magic/LICENSE.txt", "ascii-magic/NOTICE.txt", "geist/LICENSE.txt"]) assert.ok(existsSync(`out/third-party/${f}`), f);
-  const js = readdirSync("out/_next", { recursive: true }).map(String).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join("out/_next", f), "utf8")).join("");
-  for (const s of ["sql-query-runner", "packet-sniffer", "ocean-sunset", "starry-ridge", "project-azure-dome", "blog-data-sheet"]) assert.ok(!js.includes(s), s);
-  assert.ok(!js.includes("ascii-magic.com"));
+test("the font's license ships, and none of the old art does", () => {
+  assert.ok(existsSync("out/third-party/geist/LICENSE.txt"));
+  for (const f of outFiles()) assert.ok(!/ascii-magic|data-piece|data-art=/.test(f + readFileSync(join("out", f), "utf8")), f);
 });
 test("every page gets Geist Serif, served from the site itself", () => {
   const css = readdirSync("out/_next", { recursive: true }).map(String).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join("out/_next", f), "utf8")).join("");

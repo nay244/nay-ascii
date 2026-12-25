@@ -3,10 +3,6 @@
   color-scheme: dark;
   --bg: #0c2b31; --ink: #f3f1e4; --soft: #b4c6c0; --wet: #4f8f92; --on-red: #14161a;
   --white: #f6f0e1; --red: #ff5a2e; --sumi: #122024; --lotus: #ff9dc0; --pad: #58a878; --gold: #ffc945; --fin: #f3d9c6;
-  /* The old pages' names, until each page is rebuilt. */
-  --logo: var(--ink); --pond: var(--bg); --hero: var(--ink); --link: var(--ink); --text: var(--ink); --faint: var(--soft); --rule: color-mix(in srgb, var(--ink) 20%, transparent);
-  --rule-dot: var(--rule); --card: color-mix(in srgb, var(--ink) 7%, transparent); --card-line: var(--rule); --card-hover: var(--soft); --focus: var(--gold); --work: var(--red); --personal: var(--red);
-  --todo: var(--red); --c-fw: var(--red); --c-lb: var(--ink); --c-ok: var(--pad); --c-dmz: var(--gold); --c-ven: var(--lotus); --plate: var(--bg); --bar: var(--red); --stop: var(--red);
 }
 :root[data-theme="light"] {
   color-scheme: light;

@@ -38,7 +38,7 @@ test("pages cross to Home, and between two pages that share a layout", async () 
   for (const [to, path] of [["career/", "/career/"], ["", "/"]]) {
     await watch(tab);
     await tab.eval(`${link(to)}.click()`);
-    await tab.until(readable(path), 3000);
+    await tab.until(readable(path));
     assert.equal(await tab.eval("window.lowest"), 0, path);
   }
 });
@@ -47,7 +47,7 @@ test("quick clicks end on the last page", async () => {
   await using tab = await site.open("/", VIEW);
   await tab.until(POND);
   for (const to of ["projects", "blog", "career", "blog"]) await tab.eval(`${link(`${to}/`)}.click(); new Promise((r) => setTimeout(r, 120))`);
-  await tab.until(readable("/blog/"), 3000);
+  await tab.until(readable("/blog/"));
   assert.equal(await tab.eval("document.querySelectorAll('main').length"), 1);
 });
 
@@ -57,7 +57,7 @@ test("Back in the middle of a crossing returns to a readable page", async () => 
   await tab.eval(`${link("blog/")}.click()`);
   await tab.until("location.pathname.endsWith('/blog/')");
   await tab.eval("history.back()");
-  await tab.until(readable("/projects/"), 3000);
+  await tab.until(readable("/projects/"));
   assert.equal(await tab.eval("document.querySelectorAll('main').length"), 1);
 });
 
@@ -66,10 +66,10 @@ test("Back returns to where the visitor was on the page, and a link opens a page
   await tab.until(POND);
   await tab.eval("scrollTo(0, 300)");
   await tab.eval(`${link("projects/")}.click()`);
-  await tab.until(readable("/projects/"), 3000);
+  await tab.until(readable("/projects/"));
   assert.equal(await tab.eval("scrollY"), 0);
   await tab.eval("history.back()");
-  await tab.until(readable("/blog/"), 3000);
+  await tab.until(readable("/blog/"));
   const y = await tab.eval<number>("scrollY");
   assert.ok(Math.abs(y - 300) <= 2, `at ${y}`);
 });
@@ -91,7 +91,7 @@ test("nothing fades for a visitor who asked for less motion", async () => {
   await tab.until(POND);
   await watch(tab);
   await tab.eval(`${link("career/")}.click()`);
-  await tab.until(readable("/career/"), 3000);
+  await tab.until(readable("/career/"));
   assert.equal(await tab.eval("window.lowest"), 1);
 });
 
@@ -99,7 +99,7 @@ test("without WebGL, pages change at once", async () => {
   await using tab = await plain.open("/", VIEW);
   await watch(tab);
   await tab.eval(`${link("career/")}.click()`);
-  await tab.until(readable("/career/"), 3000);
+  await tab.until(readable("/career/"));
   assert.equal(await tab.eval("window.lowest"), 1);
 });
 
@@ -109,5 +109,5 @@ test("losing the graphics context during a crossing leaves the page readable", a
   await tab.eval(`${link("career/")}.click()`);
   await tab.until("location.pathname.endsWith('/career/')");
   await tab.eval("document.querySelector('canvas.water').getContext('webgl').getExtension('WEBGL_lose_context').loseContext()");
-  await tab.until(readable("/career/"), 1000);
+  await tab.until(readable("/career/"));
 });

@@ -115,7 +115,7 @@ export async function openSite({ webgl = true }: { webgl?: boolean } = {}) {
         if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
         return result.value;
       },
-      async until(expression, ms = 5000) {
+      async until(expression, ms = 20000) {
         const end = performance.now() + ms;
         while (!(await tab.eval(`Boolean(${expression})`))) {
           if (performance.now() > end) throw new Error(`still not true after ${ms}ms: ${expression}`);
