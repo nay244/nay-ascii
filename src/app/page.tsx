@@ -1,5 +1,5 @@
 import { PondStage } from "@/components/PondStage";
-import { TECHCONCEPTS_URL } from "@/content/projects/techconcepts";
+import { TECHCONCEPTS_URL } from "@/content/projects";
 import "./home.css";
 
 export default function Home() {

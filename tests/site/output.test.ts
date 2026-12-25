@@ -32,10 +32,10 @@ function privateTerms(): RegExp[] {
   assert.equal(terms.length, 4);
   return terms.map(termPattern);
 }
-test("all 71 pages plus the 404 are in the output", () => {
-  const pages = ["/", "/projects", ...["techconcepts", "azure", "servicenow", "hyperv", "roluna"].map((s) => `/projects/${s}`), "/career", "/blog",
+test("all 70 pages plus the 404 are in the output", () => {
+  const pages = ["/", "/projects", ...["techconcepts", "azure", "servicenow", "hyperv"].map((s) => `/projects/${s}`), "/career", "/blog",
     "/blog/japan-2023", ...SERIES.map((s) => `/blog/${s.id}`), ...SERIES.flatMap((s) => s.notes.map((n) => `/blog/${s.id}/${n.slug}`))];
-  assert.equal(pages.length, 71);
+  assert.equal(pages.length, 70);
   for (const p of pages) assert.ok(page(p).length > 0, p);
   assert.ok(existsSync("out/404.html"));
 });
@@ -111,7 +111,7 @@ test("no private strings in tracked files or git history", { skip: process.env.C
   assert.ok(line === 0, `git history has the term on line ${line}`);
 });
 test("no Partners on project or career pages", () => {
-  for (const r of ["/projects", "/projects/azure", "/projects/servicenow", "/projects/hyperv", "/projects/roluna", "/career"])
+  for (const r of ["/projects", "/projects/azure", "/projects/servicenow", "/projects/hyperv", "/career"])
     assert.ok(!/partners/i.test(visibleText(page(r))), r);
 });
 test("no mockup scaffolding", () => {

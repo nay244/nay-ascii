@@ -1,6 +1,6 @@
 import { Chips, Decisions } from "./parts";
 
-export const TECHCONCEPTS_URL = "https://techconcepts.naaay-naing.workers.dev";
+import { TECHCONCEPTS_URL } from ".";
 
 // Lesson, what it covers. The four lessons ready on the live site.
 const READY = [
