@@ -7,10 +7,11 @@ import { hrefs, page, visibleText } from "./helpers.ts";
 test("all 57 note pages exist", () => {
   for (const s of SERIES) for (const n of s.notes) assert.ok(page(`/blog/${s.id}/${n.slug}`).length > 0, n.slug);
 });
-test("WGU notes put the course code in the line above the title", () => {
-  const text = visibleText(page("/blog/wgu/d204-the-data-analytics-journey"));
-  assert.ok(text.includes("D204 · note 1 of 11"));
-  assert.ok(text.includes("The Data Analytics Journey"));
+test("a note says where it sits, in words", () => {
+  assert.ok(visibleText(page("/blog/japanese/kanji")).includes("Note 6 of 38, writing system"));
+  assert.ok(visibleText(page("/blog/wgu/d204-the-data-analytics-journey")).includes("D204, note 1 of 11 The Data Analytics Journey"));
+  assert.ok(visibleText(page("/blog/az900/cost-governance")).includes("Note 5 of 5"));
+  assert.doesNotMatch(page("/blog/japanese/kanji"), /class="trail"/);
 });
 test("Japanese notes carry the credit, and the others don't", () => {
   const h = page("/blog/japanese/japanese-primer");
@@ -38,21 +39,6 @@ test("note text is in the HTML", () => assert.match(page("/blog/japanese/japanes
 test("a note is titled by its name, without the course code", () => {
   assert.match(page("/blog/wgu/d204-the-data-analytics-journey"), /<title>The Data Analytics Journey · Nay Naing<\/title>/);
   assert.match(page("/blog/az900/cost-governance"), /<title>Cost &amp; Governance · Nay Naing<\/title>/);
-});
-test("the trail has a dot for each note, marks this one, and breaks before each Japanese group", () => {
-  for (const s of SERIES) for (const [at, n] of s.notes.entries()) {
-    const trail = /<nav class="trail"[^>]*>([\s\S]*?)<\/nav>/.exec(page(`/blog/${s.id}/${n.slug}`))?.[1] ?? "";
-    const dots = trail.match(/<a [^>]*>/g) ?? [];
-    assert.equal(dots.length, s.notes.length, n.slug);
-    assert.equal(dots.filter((d) => d.includes('aria-current="page"')).length, 1, n.slug);
-    assert.ok(dots[at].includes('aria-current="page"') && dots[at].includes(`href="/blog/${s.id}/${n.slug}/"`), n.slug);
-    assert.equal(dots.filter((d) => /class="first"/.test(d)).length, s.groups?.length ?? 0, n.slug);
-  }
-});
-test("the line under the trail says where the note sits, with its group", () => {
-  assert.ok(visibleText(page("/blog/japanese/japanese-primer")).includes("note 1 of 38 · start here"));
-  assert.ok(visibleText(page("/blog/japanese/kanji")).includes("note 6 of 38 · writing system"));
-  assert.ok(visibleText(page("/blog/az900/cost-governance")).includes("note 5 of 5"));
 });
 test("the first and last notes lead back to the series, in the series' short name", () => {
   const first = visibleText(page("/blog/wgu/d204-the-data-analytics-journey"));

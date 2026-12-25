@@ -9,11 +9,10 @@ test("the front page has the post, then four series with counts", () => {
   for (const s of ["japanese", "wgu", "az900", "data"]) assert.ok(h.includes(`/blog/${s}/`), s);
   for (const c of ["38 notes", "11 notes", "5 notes", "3 notes"]) assert.ok(text.includes(c), c);
 });
-test("each series runs its picked art, on the card and the page", () => {
-  const picks = { japanese: "autumn-pagoda-maples", wgu: "owl-blink", az900: "cloud-drift", data: "blog-data-notebook" };
-  for (const [s, piece] of Object.entries(picks)) {
-    assert.match(page("/blog"), new RegExp(`data-piece="${piece}"`), s);
-    assert.match(page(`/blog/${s}`), new RegExp(`data-piece="${piece}"`), s);
+test("each series page has its still picture, and no art", () => {
+  for (const s of ["japanese", "wgu", "az900", "data"]) {
+    assert.match(page(`/blog/${s}`), new RegExp(`data-figure="${s}"`), s);
+    assert.doesNotMatch(page(`/blog/${s}`), /data-piece=|class="pager"/, s);
   }
 });
 test("series copy matches the mockup", { skip: !hasMockups }, () => {
@@ -29,10 +28,10 @@ test("Japanese is grouped and credited", () => {
   for (const g of ["start here", "writing system", "grammar and pronunciation", "how to study", "questions"]) assert.ok(text.includes(g), g);
   assert.ok(text.includes("Morg Systems"));
 });
-test("series link to their notes and to the next series", () => {
+test("series link to their notes and back to the blog", () => {
   const h = hrefs(page("/blog/wgu"));
   assert.ok(h.includes("/blog/wgu/d204-the-data-analytics-journey/"));
-  assert.ok(h.includes("/blog/az900/") && h.includes("/blog/"));
+  assert.ok(h.includes("/blog/"));
 });
 test("the pages are titled, have one h1, and mark only the blog link as current", () => {
   const titles: Record<string, string> = { "/blog": "Blog", "/blog/japanese": "Japanese", "/blog/wgu": "WGU · M.S. Data Analytics", "/blog/az900": "AZ-900", "/blog/data": "Data analytics" };
