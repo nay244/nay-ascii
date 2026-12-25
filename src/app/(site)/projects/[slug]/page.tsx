@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Facts } from "@/components/Facts";
+import { Keep } from "@/components/Keep";
 import { PROJECT_BODIES } from "@/content/projects/bodies";
 import { getProject, WRITEUPS } from "@/content/projects";
 import { pageMeta } from "@/lib/meta";
@@ -27,9 +28,9 @@ export default async function Project({ params }: PageProps<"/projects/[slug]">)
 
   return (
     <div className="page-project">
-      <Link className="back" href="/projects">All projects</Link>
-      <h1>{p.title}</h1>
-      <p className="big">{p.lede}</p>
+      <Link className="back" href={p.kind === "personal" ? "/projects/?kind=personal" : "/projects"}>All projects</Link>
+      <h1><Keep>{p.title}</Keep></h1>
+      <p className="big"><Keep>{p.lede}</Keep></p>
       <Facts items={p.facts} />
       <article>
         <Body />

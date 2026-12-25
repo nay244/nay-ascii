@@ -15,7 +15,7 @@ async function nameShows(tab: Tab) {
   assert.ok(await tab.eval<boolean>("document.querySelector('h1').getBoundingClientRect().width > innerWidth / 2"));
 }
 
-for (const [width, height] of [[1280, 720], [1440, 900], [390, 844]]) {
+for (const [width, height] of [[1280, 720], [1440, 900], [390, 844], [390, 664]]) {
   test(`Home is exactly one ${width}×${height} screen`, async () => {
     await using tab = await site.open("/", { width, height });
     await tab.until(POND);
@@ -23,6 +23,15 @@ for (const [width, height] of [[1280, 720], [1440, 900], [390, 844]]) {
     assert.deepEqual(tab.errors, []);
   });
 }
+
+test("on a phone with the browser's bars showing, the header, name, words and Calcie keep apart", async () => {
+  for (const [width, height] of [[390, 664], [375, 553], [320, 568]]) {
+    await using tab = await site.open("/", { width, height });
+    await tab.until(POND);
+    const boxes = await tab.eval<[number, number][]>("['header', 'h1', '.intro', '.now'].map((s) => { const { top, bottom } = document.querySelector(s).getBoundingClientRect(); return [top, bottom]; })");
+    for (let i = 1; i < boxes.length; i++) assert.ok(boxes[i][0] >= boxes[i - 1][1], `${width}×${height}: ${JSON.stringify(boxes)}`);
+  }
+});
 
 test("the pond draws the name and keeps moving", async () => {
   await using tab = await site.open("/", { width: 1280, height: 720 });

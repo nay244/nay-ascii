@@ -111,3 +111,24 @@ test("losing the graphics context during a crossing leaves the page readable", a
   await tab.eval("document.querySelector('canvas.water').getContext('webgl').getExtension('WEBGL_lose_context').loseContext()");
   await tab.until(readable("/career/"));
 });
+
+test("Back from a note finds its list still open, and the visitor where they were", async () => {
+  for (const width of [1280, 390]) {
+    await using tab = await site.open("/blog/", { width, height: 800 });
+    await tab.until(POND);
+    const list = "document.querySelector('details:has(a[href*=\"/japanese/\"])')", note = `[...${list}.querySelectorAll('a')].at(-1)`;
+    await tab.eval(`${list}.querySelector('summary').click()`);
+    await tab.until(`${list}.open && location.search !== ''`, 3000);
+    await tab.eval(`${note}.scrollIntoView({ block: 'center' })`);
+    const y = await tab.eval<number>("scrollY");
+    await tab.eval(`${note}.click()`);
+    await tab.until("location.pathname.startsWith('/blog/japanese/') && document.querySelector('main').style.opacity === ''");
+    await tab.eval("history.back()");
+    await tab.until(readable("/blog/"));
+    assert.ok(await tab.eval(`${list}.open`), `${width}: folded`);
+    assert.ok(Math.abs(await tab.eval<number>("scrollY") - y) <= 2, `${width}: at ${await tab.eval("scrollY")}, was ${y}`);
+    // Folding it again clears the address.
+    await tab.eval(`${list}.querySelector('summary').click()`);
+    await tab.until("location.search === ''", 3000);
+  }
+});

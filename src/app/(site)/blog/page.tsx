@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Entry } from "@/components/Entry";
+import { NoteList } from "@/components/NoteList";
 import { POSTS, SERIES } from "@/content/blog";
 import "./blog.css";
 
@@ -22,13 +23,12 @@ export default function Blog() {
       {SERIES.map((s) => (
         <Entry key={s.id} title={s.title} href={`/blog/${s.id}`} figure={s.figure}>
           <p>{s.sum}</p>
-          <details>
-            <summary>{`${s.notes.length} notes`}</summary>
+          <NoteList series={s.id} summary={`${s.notes.length} notes`}>
             <ul>
               {/* Not prefetched: opening a list would fetch every note on it. */}
               {s.notes.map((n) => <li key={n.slug}><Link href={`/blog/${s.id}/${n.slug}`} prefetch={false}>{n.title}</Link></li>)}
             </ul>
-          </details>
+          </NoteList>
         </Entry>
       ))}
     </div>

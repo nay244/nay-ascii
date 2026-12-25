@@ -88,3 +88,21 @@ test("a series' notes fold open on the Blog page", async () => {
   assert.deepEqual(await seen(), [true, false, false, false]);
   assert.ok((await tab.eval<number>("document.documentElement.scrollWidth")) <= 390);
 });
+
+test("All projects goes back to the tab that lists the project", async () => {
+  for (const [slug, kind] of [["techconcepts", "Personal"], ["azure", "Professional"]]) {
+    await using tab = await site.open(`/projects/${slug}/`, VIEW);
+    await tab.eval("document.querySelector('.back').click()");
+    await tab.until(`location.pathname === '/projects/' && ${chosen(kind)}`);
+  }
+});
+
+test("a phone never breaks Hyper-V at its hyphen in a write-up's title or summary", async () => {
+  for (const width of [320, 390, 430]) {
+    await using tab = await site.open("/projects/hyperv/", { width, height: 844 });
+    const lines = await tab.eval<number[]>(`(() => { const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT), range = document.createRange(), found = [];
+      for (let node; (node = walk.nextNode());) if (node.parentElement.closest("h1, .big")) for (const { index } of node.data.matchAll(/Hyper-V/g)) { range.setStart(node, index); range.setEnd(node, index + 7); found.push(new Set([...range.getClientRects()].map((r) => r.top)).size); }
+      return found; })()`);
+    assert.deepEqual(lines, [1, 1], `${width}`);
+  }
+});

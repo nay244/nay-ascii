@@ -7,7 +7,8 @@ const SLUGS = ["techconcepts", "azure", "servicenow", "hyperv"];
 test("write-ups match the mockup, block by block", { skip: !hasMockups }, () => {
   const { PROJECTS } = mockData("projects-data.js", ["PROJECTS"]);
   for (const p of PROJECTS.filter((p: any) => p.id !== "roluna")) {
-    const text = visibleText(page(`/projects/${p.id}`));
+    // A span that keeps a word whole isn't a gap between words.
+    const text = visibleText(page(`/projects/${p.id}`).replace(/<span class="keep">([^<]*)<\/span>/g, "$1"));
     // The old drawings and their captions are gone; every other word stays.
     for (const block of blocksOf(p.body.replace(/<figure[\s\S]*?<\/figure>/g, ""))) assert.ok(text.includes(block), `${p.id}: ${block}`);
     assert.ok(text.includes(visibleText(p.lede)));
@@ -23,8 +24,8 @@ test("each write-up has its still pictures, once each, and no animated ones", ()
   }
 });
 
-test("one link leads back to all projects", () => {
-  for (const s of SLUGS) assert.equal([...page(`/projects/${s}`).matchAll(/<a\b[^>]*href="\/projects\/"[^>]*>All projects<\/a>/g)].length, 1, s);
+test("one link leads back to all projects, on the tab that lists this one", () => {
+  for (const s of SLUGS) assert.deepEqual([...page(`/projects/${s}`).matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>All projects<\/a>/g)].map((m) => m[1]), [s === "techconcepts" ? "/projects/?kind=personal" : "/projects/"], s);
 });
 
 test("headings step down one level at a time", () => {
