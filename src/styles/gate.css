@@ -1,0 +1,21 @@
+/* The gate between the two Homes. It carries its own black and green, since each look has its own colours. */
+.gate { --fall: .1051; position: fixed; inset: 0; z-index: 30; visibility: hidden; pointer-events: none; overflow: clip; }
+.gate > div { position: absolute; inset: 0; background: #000; display: grid; place-items: center; }
+/* The seam falls 1 in 9.5 from the middle of the screen. */
+.gate > div:first-child { clip-path: polygon(-5% -5%, 105% -5%, 105% calc(50% - 55vw * var(--fall)), -5% calc(50% + 55vw * var(--fall))); transform: translate(-101vw, 10.6vw); }
+.gate > div:last-child { clip-path: polygon(-5% calc(50% + 55vw * var(--fall) + 5px), 105% calc(50% - 55vw * var(--fall) + 5px), 105% 105%, -5% 105%); transform: translate(101vw, -10.6vw); }
+.gate > div::after { content: ""; width: clamp(150px, 26vw, 440px); aspect-ratio: 2; background: #00bd57; transform: rotate(-6deg) skewX(-8.4deg); mask: var(--sign) center / contain no-repeat; }
+[data-sign="home"] { --sign: var(--sign-home); }
+[data-sign="projects"] { --sign: var(--sign-projects); }
+[data-sign="blog"] { --sign: var(--sign-blog); }
+[data-sign="career"] { --sign: var(--sign-career); }
+
+[data-gate] .gate { visibility: visible; pointer-events: auto; }
+[data-gate^="shut"] .gate > div { transform: none; }
+/* The line they meet on, so the page changing behind them never shows through. */
+[data-gate^="shut"] .gate::before { content: ""; position: absolute; inset: 0; background: #00bd57; clip-path: polygon(-5% calc(50% + 55vw * var(--fall) - 1px), 105% calc(50% - 55vw * var(--fall) - 1px), 105% calc(50% - 55vw * var(--fall) + 6px), -5% calc(50% + 55vw * var(--fall) + 6px)); }
+[data-gate="shut"] .gate > div { transition: transform .17s cubic-bezier(.3, 0, .2, 1); }
+[data-gate="opening"] .gate { pointer-events: none; }
+[data-gate="opening"] .gate > div { transition: transform .42s cubic-bezier(.6, 0, .2, 1); }
+[data-gate="opening"] .gate > div:first-child { transform: translate(101vw, -10.6vw); }
+[data-gate="opening"] .gate > div:last-child { transform: translate(-101vw, 10.6vw); }

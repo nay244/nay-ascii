@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BASE_PATH } from "@/lib/base";
 import "./home.css";
 
+// "Click me" opens this page's other look, which is a whole page of its own, so it's a plain link.
 // data-drawn: the pond draws the name in dots, over this text. data-calm: words the koi swim round.
 export default function Home() {
   return (
@@ -13,7 +14,7 @@ export default function Home() {
           <p>“Whenever you find yourself doubting how far you can go, just remember how far you have come. Remember everything you have faced, all the battles you have won, and all the fears you have overcome.”</p>
           <footer>N.R. Walker (2016)</footer>
         </blockquote>
-        <p className="links"><a href="https://www.linkedin.com/in/naaay-naing/">LinkedIn</a><a href="https://github.com/nay244/">GitHub</a></p>
+        <p className="links"><a href="https://www.linkedin.com/in/naaay-naing/">LinkedIn</a><a href="https://github.com/nay244/">GitHub</a><a className="click-me" href={`${BASE_PATH}/persona/`} data-gate-to="home">Click me</a></p>
       </div>
       <Link className="now" href="/projects/?kind=personal">
         <span className="say" data-calm>

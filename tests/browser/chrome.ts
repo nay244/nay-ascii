@@ -143,7 +143,7 @@ export async function openSite({ webgl = true }: { webgl?: boolean } = {}) {
     if (!js) await send("Emulation.setScriptExecutionDisabled", { value: true });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.port}${BASE_PATH}${route}` });
     await load;
-    if (js) await tab.until("Object.keys(document.querySelector('header nav a') ?? {}).some((key) => key.startsWith('__react'))");
+    if (js) await tab.until("Object.keys(document.querySelector('header nav a, .menu a') ?? {}).some((key) => key.startsWith('__react'))");
     return tab;
   }
 

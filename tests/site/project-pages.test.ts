@@ -6,7 +6,7 @@ const SLUGS = ["techconcepts", "azure", "servicenow", "hyperv"];
 
 test("write-ups match the mockup, block by block", { skip: !hasMockups }, () => {
   const { PROJECTS } = mockData("projects-data.js", ["PROJECTS"]);
-  for (const p of PROJECTS.filter((p: any) => p.id !== "roluna")) {
+  for (const p of PROJECTS.filter((p: any) => p.id !== "roluna" && p.id !== "techconcepts")) {
     // A span that keeps a word whole isn't a gap between words.
     const text = visibleText(page(`/projects/${p.id}`).replace(/<span class="keep">([^<]*)<\/span>/g, "$1"));
     // The old drawings and their captions are gone; every other word stays.
@@ -63,9 +63,18 @@ test("the Hyper-V waves add up to 213 servers, over 200 of them production", () 
 });
 
 test("the TechConcepts write-up links to the live site and says what is ready", () => {
-  assert.ok(hrefs(page("/projects/techconcepts")).includes("https://techconcepts.naaay-naing.workers.dev"));
-  const text = visibleText(page("/projects/techconcepts"));
-  for (const lesson of ["How the Internet Works", "Subnetting", "DHCP", "Firewalls"]) assert.ok(text.includes(lesson), lesson);
+  const html = page("/projects/techconcepts");
+  assert.ok(hrefs(html).includes("https://techconcepts.naaay-naing.workers.dev"));
+  const text = visibleText(html);
+  for (const now of ["30 lessons", "How the Internet Works", "Networking Concepts", "You press Enter. Then what?", "CompTIA A+", "Cryptography", "AI Concepts", "Privilege Escalation", "Threat & Vulnerability Management", "two independent sources"]) assert.ok(text.includes(now), now);
+});
+
+test("nothing on the site still describes the old TechConcepts", () => {
+  for (const path of ["/projects/techconcepts", "/projects"]) {
+    const html = page(path);
+    for (const old of ["4 of 20", "of its 20 lessons", "It plans 20 lessons", "everyday comparison", "time estimate", "Four more tracks", "starting with networking"]) assert.ok(!visibleText(html).includes(old), `${path}: ${old}`);
+    assert.doesNotMatch(html, /techconcepts\/lesson\.jpg/, path);
+  }
 });
 
 test("no Partners on project pages", () => {

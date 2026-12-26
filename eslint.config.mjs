@@ -27,6 +27,8 @@ const eslintConfig = defineConfig([
     ".superpowers/**",
     // Wrangler's scratch files from the local preview.
     ".wrangler/**",
+    // Other sessions' checkouts, which lint themselves.
+    ".claude/worktrees/**",
   ]),
 ]);
 
