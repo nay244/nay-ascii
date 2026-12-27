@@ -1,13 +1,23 @@
-import { cross, STRIDE, unit, type V3 } from "./mesh.ts";
+import { cross, LIGHT, STRIDE, unit, type V3 } from "./mesh.ts";
+import { CHAIR } from "./room.ts";
 import type { Shot } from "./shots.ts";
 
 const SOLID_V = `#version 300 es
 layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm; layout(location=2) in vec2 what;
-uniform mat4 view; uniform mat4 proj; uniform float train;
+uniform mat4 view; uniform mat4 proj; uniform float wake; uniform vec3 pole;
 flat out vec3 n; flat out float mat; out float far;
 void main() {
-  vec4 p = view * vec4(pos + vec3(0, 0, what.y > .5 ? train : 0.), 1);
-  n = nrm; mat = what.x; far = -p.z; gl_Position = proj * p;
+  vec3 at = pos; n = nrm; mat = what.x;
+  // The chair comes round to a stop.
+  if (what.y == 1.) {
+    float left = 1. - wake, a = left * left * left * 5., c = cos(a), s = sin(a);
+    mat3 turn = mat3(c, 0, -s, 0, 1, 0, s, 0, c);
+    at = turn * (pos - pole) + pole; n = turn * nrm;
+  }
+  vec4 p = view * vec4(at, 1);
+  far = -p.z; gl_Position = proj * p;
+  // A picture whose moment hasn't come is left out, which leaves its screen dark.
+  if (what.y >= 2. && what.y - 2. > wake) gl_Position = vec4(2, 2, 2, 1);
 }`;
 
 // Each face takes one of its material's flat inks by how it faces the light, with a dot screen between two of them.
@@ -21,7 +31,7 @@ float screen(float amount) {
   return step(length(fract(p) - .5), amount);
 }
 void main() {
-  float l = dot(n, normalize(vec3(.42, .62, .8)));
+  float l = dot(n, vec3(${LIGHT.map((v) => v.toFixed(5))}));
   int m = int(mat + .5);
   vec3 c = vec3(0);
   if (m == 1) c = l > .5 ? vec3(1) : l > .2 ? mix(vec3(1), go, screen(.3)) : mix(go, deep, screen(.36));
@@ -39,7 +49,7 @@ void main() {
 const FULL_V = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
 
-// Draws the ink lines where depth or facing jumps, and the sky, whose rays spread from the point the track runs to.
+// Draws the ink lines where depth or facing jumps, and the sky, whose rays spread from one far point.
 const INK_F = `#version 300 es
 precision highp float;
 uniform sampler2D color; uniform sampler2D shape; uniform vec2 out_; uniform vec2 vanish; uniform float px; uniform float phase; uniform vec3 go; uniform vec3 ray;
@@ -91,14 +101,14 @@ export function viewMatrix({ eye, at, roll }: Shot): Float32Array {
   return new Float32Array([side[0], up[0], back[0], 0, side[1], up[1], back[1], 0, side[2], up[2], back[2], 0, move(side), move(up), move(back), 1]);
 }
 
-// An upright screen sees more above and below, so the train still fits across it.
+// An upright screen sees more above and below, so the desk still fits across it.
 export function projMatrix(fov: number, aspect: number, [sx, sy]: [number, number]): Float32Array {
   const f = 1 / Math.tan((fov * Math.PI) / 360) / (aspect < 1.2 ? Math.pow(1.2 / aspect, 0.55) : 1), near = 0.1, far = 420;
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
 }
 
 export type Inks = { go: V3; deep: V3; ray: V3 };
-export type Painter = { draw(shot: Shot, phase: number): void; destroy(): void };
+export type Painter = { draw(shot: Shot, wake: number, phase: number): void; destroy(): void };
 
 export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, inks: Inks): Painter | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power" });
@@ -145,11 +155,11 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
   }
 
   const u = (p: WebGLProgram, name: string) => gl.getUniformLocation(p, name);
-  const S = Object.fromEntries(["view", "proj", "train", "dot_", "go", "deep"].map((n) => [n, u(solid, n)]));
+  const S = Object.fromEntries(["view", "proj", "wake", "pole", "dot_", "go", "deep"].map((n) => [n, u(solid, n)]));
   const I = Object.fromEntries(["color", "shape", "out_", "vanish", "px", "phase", "go", "ray"].map((n) => [n, u(ink, n)]));
 
   return {
-    draw(shot, phase) {
+    draw(shot, wake, phase) {
       if (gl.isContextLost()) return;
       size();
       const css = canvas.width / Math.max(1, canvas.clientWidth), aspect = w / h, shift = aspect < 1 && shot.tall ? shot.tall : shot.shift;
@@ -164,7 +174,8 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
       gl.bindVertexArray(vao);
       gl.uniformMatrix4fv(S.view, false, view);
       gl.uniformMatrix4fv(S.proj, false, proj);
-      gl.uniform1f(S.train, shot.train);
+      gl.uniform1f(S.wake, wake);
+      gl.uniform3f(S.pole, ...CHAIR);
       gl.uniform1f(S.dot_, (w / canvas.width) * css * 5);
       gl.uniform3fv(S.go, inks.go);
       gl.uniform3fv(S.deep, inks.deep);
@@ -183,8 +194,8 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
       gl.uniform1i(I.color, 0);
       gl.uniform1i(I.shape, 1);
       gl.uniform2f(I.out_, canvas.width, canvas.height);
-      // Far down the track is as good as the point where the rails meet.
-      const far: V3 = [shot.at[0] > 100 ? 200 : 0, 1.5, shot.eye[2] > shot.at[2] ? -4000 : 4000];
+      // The rays spread from behind the wall of screens.
+      const far: V3 = [0, 1.5, -4000];
       const [x, y, z] = [0, 1, 2].map((r) => view[r] * far[0] + view[4 + r] * far[1] + view[8 + r] * far[2] + view[12 + r]);
       gl.uniform2f(I.vanish, (((proj[0] * x + proj[8] * z) / -z + 1) / 2) * canvas.width, (((proj[5] * y + proj[9] * z) / -z + 1) / 2) * canvas.height);
       gl.uniform1f(I.px, css * 1.1);

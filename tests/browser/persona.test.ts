@@ -34,7 +34,7 @@ test("Click me shuts the gate and opens it on the Persona Home, and Change back 
 });
 
 test("its letters lead to the plain pages, and X changes back", async () => {
-  // One at a time: the train is heavy work without a graphics card.
+  // One at a time: the scene is heavy work without a graphics card.
   for (const [key, path] of [["p", "/projects/"], ["b", "/blog/"], ["c", "/career/"], ["x", "/"]]) {
     await using tab = await site.open("/persona/", VIEW);
     await press(tab, key);

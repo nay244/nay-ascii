@@ -1,7 +1,7 @@
 import { createPainter, type Inks } from "./gl.ts";
 import type { V3 } from "./mesh.ts";
-import { HOME, LOOKS, type Shot, type Stop } from "./shots.ts";
-import { train, world } from "./world.ts";
+import { room } from "./room.ts";
+import { DOOR, HOME, LOOKS, type Shot, type Stop } from "./shots.ts";
 
 const mixV = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -10,7 +10,7 @@ export function between(a: Shot, b: Shot, t: number): Shot {
   const pair = (p: [number, number], q: [number, number]): [number, number] => [mix(p[0], q[0], t), mix(p[1], q[1], t)];
   return {
     eye: mixV(a.eye, b.eye, t), at: mixV(a.at, b.at, t), fov: mix(a.fov, b.fov, t), roll: mix(a.roll, b.roll, t),
-    shift: pair(a.shift, b.shift), tall: pair(a.tall ?? a.shift, b.tall ?? b.shift), train: mix(a.train, b.train, t),
+    shift: pair(a.shift, b.shift), tall: pair(a.tall ?? a.shift, b.tall ?? b.shift),
   };
 }
 
@@ -23,6 +23,9 @@ function ink(name: string): V3 {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+// How long the room takes to come on.
+const WAKE = 1900;
+
 export type Stage = {
   // Leans the camera toward a stop on the menu.
   look(stop: Stop): void;
@@ -30,22 +33,21 @@ export type Stage = {
 };
 
 export function createStage(canvas: HTMLCanvasElement, { reduced }: { reduced: boolean }): Stage | null {
-  const still = world().data, moving = train().data, data = new Float32Array(still.length + moving.length);
-  data.set(still);
-  data.set(moving, still.length);
   const inks: Inks = { go: ink("--go"), deep: ink("--deep"), ray: ink("--ray") };
-  const painter = createPainter(canvas, data, inks);
+  const painter = createPainter(canvas, new Float32Array(room().data), inks);
   if (!painter) return null;
 
-  let from = HOME, to = HOME, now = HOME, began = 0, lasts = 0, frame = 0;
+  let from = HOME, to = HOME, now = HOME, began = 0, lasts = 0, frame = 0, wake = reduced ? 1 : 0;
+  const born = performance.now();
 
-  const paint = (phase = 0) => painter.draw(now, phase);
+  const paint = (phase = 0) => painter.draw(now, wake, phase);
   function tick(time: number) {
-    const t = Math.min(1, (time - began) / lasts);
+    const t = Math.min(1, Math.max(0, time - began) / lasts);
     now = between(from, to, settle(t));
+    wake = Math.min(1, Math.max(0, (time - born) / WAKE));
     // The sky's rays flicker while the camera is moving and hold still once it stops.
     paint(t < 0.7 ? Math.floor(time / 60) % 97 : 0);
-    frame = t < 1 ? requestAnimationFrame(tick) : 0;
+    frame = t < 1 || wake < 1 ? requestAnimationFrame(tick) : 0;
   }
   function move(start: Shot, end: Shot, ms: number) {
     cancelAnimationFrame(frame);
@@ -63,8 +65,8 @@ export function createStage(canvas: HTMLCanvasElement, { reduced }: { reduced: b
     frame = requestAnimationFrame(tick);
   }
 
-  // The train pulls in once.
-  move({ ...HOME, train: -70, fov: HOME.fov + 14 }, HOME, 1500);
+  // The camera comes in from the door once, while the screens come on.
+  move(DOOR, HOME, 1500);
 
   const resize = new ResizeObserver(() => { if (!frame) paint(); });
   resize.observe(canvas);
