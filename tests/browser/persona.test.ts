@@ -68,7 +68,7 @@ test("the browser's own Back never lands on a shut gate", async () => {
 });
 
 test("on a laptop the whole page fits one screen", async () => {
-  await Promise.all([[1440, 900], [1366, 768], [1280, 720], [1280, 620]].map(async ([width, height]) => {
+  await Promise.all([[1920, 960], [1680, 920], [1440, 900], [1512, 860], [1366, 768], [1280, 720], [1280, 620]].map(async ([width, height]) => {
     await using tab = await site.open("/persona/", { width, height, reduced: true });
     await tab.eval("document.fonts.ready.then(() => 1)");
     assert.ok((await tab.eval<number>("document.documentElement.scrollHeight")) <= height, `${width}×${height}`);
@@ -90,7 +90,7 @@ test("without JavaScript, or without 3D, both ways are still there to read and f
   assert.ok(await persona.eval("[...document.links].filter((a) => a.checkVisibility()).length >= 7 && getComputedStyle(document.querySelector('.gate')).visibility === 'hidden'"));
 });
 
-for (const [width, height] of [[1440, 900], [1280, 620], [1024, 768], [844, 390], [390, 844], [390, 664], [320, 640]]) {
+for (const [width, height] of [[1920, 960], [1440, 900], [1512, 860], [1366, 768], [1280, 800], [1280, 620], [1101, 640], [1024, 768], [768, 1024], [844, 390], [390, 844], [390, 664], [320, 640]]) {
   test(`at ${width}×${height} nothing covers the name, and it fits`, async () => {
     await using tab = await site.open("/persona/", { width, height, reduced: true });
     assert.ok((await tab.eval<number>("document.documentElement.scrollWidth")) <= width);

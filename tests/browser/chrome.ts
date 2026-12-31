@@ -117,7 +117,12 @@ export async function openSite({ webgl = true }: { webgl?: boolean } = {}) {
       },
       async until(expression, ms = 20000) {
         const end = performance.now() + ms;
-        while (!(await tab.eval(`Boolean(${expression})`))) {
+        // Asked just as one page gives way to the next, Chrome answers with an error. That only means not yet.
+        const now = () => tab.eval(`Boolean(${expression})`).catch((error: Error) => {
+          if (error.message !== "Inspected target navigated or closed") throw error;
+          return false;
+        });
+        while (!(await now())) {
           if (performance.now() > end) throw new Error(`still not true after ${ms}ms: ${expression}`);
           await wait(25);
         }
