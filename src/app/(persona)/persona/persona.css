@@ -1,0 +1,139 @@
+/* Home in its other look: one screen, with the name along the top left, the menu down the right, a line of dialogue across the
+   bottom, and the operations room in the gap between them. */
+/* Declared here and not with next/font, which preloads the fonts of every root layout on every page. */
+@font-face { font-family: "Dela Gothic One"; src: url("../../../fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../../../fonts/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../../../fonts/barlow-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+:root {
+  color-scheme: light;
+  --display: "Dela Gothic One", "Arial Black", sans-serif; --label: "Barlow Condensed", "Arial Narrow", sans-serif; --text: "Barlow", sans-serif;
+  /* One colour, and black and white. The scene reads these too, so they stay six-digit hex. */
+  --go: #5cd6ff; --deep: #003f63; --ray: #49c8f2; --ink: #000000; --paper: #ffffff;
+  /* Amber is only for what's still being built. */
+  --wait: #ffc21a;
+  /* The slope of the line, and the lean of everything standing on it. */
+  --rise: -6deg; --lean: -14deg;
+  --snap: cubic-bezier(.16, 1, .3, 1);
+  --edge: clamp(16px, 4.4vw, 72px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { overflow-x: clip; background: var(--go); color: var(--ink); -webkit-text-size-adjust: 100%; }
+/* Below the first screen of a phone, the floor carries on from the bottom of the scene. */
+html:has(.scene[data-ready]:not([hidden])) { background: var(--deep); }
+body { font: 400 18px/1.55 var(--text); min-height: 100svh; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+b { font-weight: inherit; }
+ul { list-style: none; }
+img, svg { display: block; }
+button { background: none; border: 0; cursor: pointer; }
+/* Black with a white edge, so it shows on any of the colours. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--paper); z-index: 5; }
+::selection { background: var(--ink); color: var(--go); }
+
+.scene { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; z-index: -1; opacity: 0; }
+.scene[data-ready] { opacity: 1; }
+.scene[hidden] { display: none; }
+
+/* A piece with leaning ends. The shape is behind the words, so a focus ring isn't clipped. */
+.slab { position: relative; isolation: isolate; display: inline-flex; align-items: center; font: italic 700 21px/1.1 var(--label); padding: .5em 1em .56em; color: var(--paper); white-space: nowrap; }
+.slab::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: skewX(var(--lean)); }
+a.slab:hover { color: var(--go); }
+
+/* A letter that works a control is drawn on it. */
+[data-keys="on"] [data-key]::after {
+  content: attr(data-key); display: inline-block; margin-left: .55em; min-width: 1.5em; padding: .12em .3em .16em; text-align: center;
+  font: italic 700 .72em/1.1 var(--label); color: var(--ink); background: var(--go); transform: skewX(var(--lean)); vertical-align: .1em;
+}
+
+header { position: absolute; z-index: 2; left: var(--edge); top: 22px; display: flex; align-items: center; gap: 6px; }
+.back svg { width: 40px; fill: currentColor; margin-right: .6em; }
+.keys { font-size: 16px; }
+.keys b { color: var(--go); margin-left: .3em; }
+.keys[aria-pressed="false"] b { color: inherit; }
+.out { position: absolute; right: var(--edge); top: 22px; display: flex; gap: 6px; }
+
+main {
+  min-height: 100svh; display: grid; padding: 0 var(--edge) 30px;
+  grid: "who who" auto "menu menu" 1fr "quote now" auto / minmax(0, 1fr) auto; column-gap: 32px;
+}
+.who { --name: clamp(76px, min(13.6vw, 25vh), 290px); grid-area: who; padding-top: clamp(96px, 14vh, 160px); }
+/* The name is cut along the line and its two halves knocked out of register. */
+h1 {
+  position: relative; width: fit-content; font: 400 var(--name)/.98 var(--display); letter-spacing: -.02em; word-spacing: .1em; white-space: nowrap;
+  color: transparent; transform: rotate(var(--rise)) skewX(calc(var(--lean) * .6)); transform-origin: 0 100%;
+}
+h1::before, h1::after {
+  content: attr(data-t); position: absolute; inset: 0; color: var(--paper);
+  text-shadow: .012em .012em 0 var(--ink), .024em .024em 0 var(--ink), .036em .036em 0 var(--ink), .048em .048em 0 var(--ink), .06em .06em 0 var(--ink), .072em .072em 0 var(--ink);
+}
+@supports (content: "a" / "b") { h1::before, h1::after { content: attr(data-t) / ""; } }
+h1::before { clip-path: polygon(-20% -40%, 120% -40%, 120% 38%, -20% 66%); translate: -.05em 0; animation: from-left .5s var(--snap) backwards; }
+h1::after { clip-path: polygon(-20% 67%, 120% 39%, 120% 150%, -20% 150%); translate: .05em 0; animation: from-right .5s var(--snap) backwards; }
+h1::selection { background: transparent; }
+/* The halves come together as the gate opens, not behind it. */
+[data-gate^="shut"] h1::before, [data-gate^="shut"] h1::after { animation: none; }
+@keyframes from-left { from { translate: -.4em .04em; } }
+@keyframes from-right { from { translate: .4em -.04em; } }
+
+.role { position: relative; isolation: isolate; color: var(--paper); font: italic 700 clamp(21px, 1.9vw, 30px)/1.15 var(--label); max-width: 21em; padding: .6em 1.2em .7em 1em; margin: calc(var(--name) * .23) 0 0 1em; transform: rotate(var(--rise)); transform-origin: 0 0; }
+.role::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: skewX(var(--lean)); }
+
+.menu { grid-area: menu; justify-self: end; align-self: center; margin-top: -4vh; z-index: 1; }
+.menu li { transform: rotate(var(--rise)); }
+.menu li:nth-child(2) { margin-left: 46px; }
+.menu li:nth-child(3) { margin-left: 14px; }
+.menu li + li { margin-top: -2px; }
+.menu a {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: .3em; width: max-content; padding: .22em .55em .26em .45em;
+  font: 400 clamp(36px, min(4.1vw, 8vh), 74px)/1 var(--display); letter-spacing: -.02em; transition: translate .22s var(--snap), color .1s;
+}
+.menu a::before, .menu span::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--lean)); background: var(--paper); }
+.menu span::before { background: var(--ink); clip-path: inset(0 100% 0 0); transition: clip-path .22s var(--snap); }
+.menu i { height: .62em; background: var(--go); width: 0; opacity: 0; transition: width .22s var(--snap); }
+.menu .on { color: var(--paper); translate: -26px 0; }
+.menu .on span::before { clip-path: inset(0); }
+.menu .on i { width: 1.24em; opacity: 1; }
+
+blockquote { grid-area: quote; align-self: end; position: relative; isolation: isolate; max-width: 50em; padding: 34px 44px 24px 34px; margin-top: 60px; line-height: 1.5; color: var(--paper); }
+blockquote::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ink); clip-path: polygon(0 12px, 100% 0, calc(100% - 26px) 100%, 14px calc(100% - 6px)); }
+footer { position: absolute; left: 20px; top: -19px; padding: 5px 20px 7px; font: italic 700 21px/1.1 var(--label); color: var(--ink); isolation: isolate; transform: rotate(-2deg); }
+footer::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform: skewX(var(--lean)); }
+
+.now { grid-area: now; align-self: end; position: relative; isolation: isolate; width: 380px; min-height: 148px; padding: 18px 150px 18px 30px; transition: translate .2s var(--snap); }
+.now::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform: skewX(var(--lean)); }
+.now:hover { translate: -8px 0; }
+.now small { display: block; width: fit-content; background: var(--wait); font: italic 700 18px/1 var(--label); padding: 4px 12px 6px; margin-left: -8px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.now b { display: block; font: 400 34px/1.15 var(--display); letter-spacing: -.02em; }
+.now .say > span { display: block; font-size: 16px; line-height: 1.3; }
+.now img { position: absolute; right: 30px; bottom: 14px; width: 104px; height: auto; border: 3px solid var(--ink); border-radius: 15px; transform: rotate(7deg); }
+
+@media (max-width: 1100px) { main { grid: "who who" auto "menu menu" 1fr "now now" auto "quote quote" auto / minmax(0, 1fr) auto; } }
+/* A short window: the menu shares the name's rows, so the whole page still fits one screen. */
+@media (min-width: 1101px) and (max-height: 880px), (min-width: 1600px) and (max-height: 1030px) {
+  .who { padding-top: max(118px, 14vh); }
+  .menu { grid-row: 1 / 3; grid-column: 1 / 3; align-self: end; margin-top: 0; }
+  blockquote { margin-top: 44px; padding: 28px 44px 18px 34px; }
+  main { padding-bottom: 20px; }
+}
+/* A phone on its side: the name keeps clear of the links in the corners. */
+@media (max-height: 480px) and (min-width: 820px) { .who { --name: 22vh; } }
+@media (hover: none), (pointer: coarse), (max-width: 819px) { [data-keys] [data-key]::after { display: none; } .keys { display: none; } }
+@media (max-width: 819px) {
+  body { font-size: 17px; }
+  main { display: flex; flex-direction: column; padding-bottom: 28px; }
+  header { top: 14px; left: 16px; }
+  .out { top: 14px; right: 16px; }
+  .slab { font-size: clamp(15px, 4.6vw, 19px); padding: .55em .8em .6em; }
+  .back svg { width: 28px; }
+  .who { padding-top: 100px; }
+  .who { --name: 14.8vw; }
+  .role { margin: max(.9em, var(--name) * .23) 0 0 2px; font-size: clamp(18px, 5.4vw, 21px); max-width: 17.5em; }
+  .menu { align-self: flex-end; margin: auto 0 0; padding-top: clamp(24px, calc(100svh - 580px), 60vw); }
+  .menu a { font-size: clamp(36px, 11.3vw, 44px); }
+  .menu li:nth-child(1) { margin-left: 26px; }
+  .menu li:nth-child(2) { margin-left: 62px; }
+  .now { width: auto; margin: 26px 6px 0; }
+  blockquote { margin-top: 52px; padding: 32px 30px 22px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

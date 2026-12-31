@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import test, { after, before } from "node:test";
+import { openSite, type Tab } from "./chrome.ts";
+
+let site: Awaited<ReturnType<typeof openSite>>;
+before(async () => { site = await openSite(); });
+after(() => site.close());
+
+const VIEW = { width: 1280, height: 800 };
+const clear = "!document.documentElement.dataset.gate && getComputedStyle(document.querySelector('.gate')).visibility === 'hidden'";
+// Next marks its place in the browser's history last of all as a page wakes, and that cancels any move already under way.
+const awake = "history.state?.__NA";
+// On a page, awake, with nothing in front of it.
+const at = (path: string) => `document.readyState === 'complete' && location.pathname + location.search === '${path}' && ${awake} && ${clear}`;
+async function press(tab: Tab, key: string) {
+  // The page is marked in the same breath as it starts listening for keys.
+  await tab.until(`${awake} && document.documentElement.dataset.keys !== undefined`);
+  for (const type of ["keyDown", "keyUp"]) await tab.send("Input.dispatchKeyEvent", { type, key });
+}
+const clickMe = "[...document.links].find((a) => a.textContent === 'Click me')";
+
+test("Click me shuts the gate and opens it on the Persona Home, and Change back returns to the pond", async () => {
+  await using tab = await site.open("/", VIEW);
+  await tab.until(`${awake} && document.documentElement.dataset.pond !== undefined`);
+  assert.equal(await tab.eval(`${clickMe}.click(), document.documentElement.dataset.gate`), "shut");
+  await tab.until(at("/persona/"));
+  await tab.until("document.querySelector('.scene').dataset.ready !== undefined");
+  assert.equal(await tab.eval("document.querySelectorAll('.water, .toggle').length"), 0);
+  await tab.eval("[...document.links].find((a) => a.textContent.includes('Change back')).click()");
+  await tab.until(at("/"));
+  await tab.until("document.documentElement.dataset.pond !== undefined");
+  assert.equal(await tab.eval("document.querySelectorAll('.scene').length"), 0);
+  assert.deepEqual(tab.errors, []);
+});
+
+test("its letters lead to the plain pages, and X changes back", async () => {
+  // One at a time: the scene is heavy work without a graphics card.
+  for (const [key, path] of [["p", "/projects/"], ["b", "/blog/"], ["c", "/career/"], ["x", "/"]]) {
+    await using tab = await site.open("/persona/", VIEW);
+    await press(tab, key);
+    await tab.until(at(path));
+    assert.equal(await tab.eval("document.querySelectorAll('header .toggle').length"), 1, path);
+  }
+});
+
+test("arrows move the menu's pick, and shortcuts can be turned off and stay off", async () => {
+  await using tab = await site.open("/persona/", VIEW);
+  await tab.eval("document.querySelector('.menu a').focus()");
+  await press(tab, "ArrowDown");
+  assert.equal(await tab.eval("document.activeElement.textContent"), "Blog");
+  assert.equal(await tab.eval("document.querySelector('.menu a.on').textContent"), "Blog");
+  await tab.eval("document.querySelector('.keys').click()");
+  await press(tab, "x");
+  await new Promise((done) => setTimeout(done, 400));
+  assert.equal(await tab.eval("location.pathname + localStorage.getItem('keys')"), "/persona/off");
+});
+
+test("the browser's own Back never lands on a shut gate", async () => {
+  await using tab = await site.open("/", VIEW);
+  await tab.until(awake);
+  await tab.eval(`${clickMe}.click()`);
+  await tab.until(at("/persona/"));
+  await tab.eval("setTimeout(() => history.back())");
+  // Back restores Next's mark before the page is up, so wait for the pond itself.
+  await tab.until(`${at("/")} && document.documentElement.dataset.pond !== undefined`);
+  await tab.eval("setTimeout(() => history.forward())");
+  await tab.until(at("/persona/"));
+});
+
+test("on a laptop the whole page fits one screen", async () => {
+  await Promise.all([[1920, 960], [1680, 920], [1440, 900], [1512, 860], [1366, 768], [1280, 720], [1280, 620]].map(async ([width, height]) => {
+    await using tab = await site.open("/persona/", { width, height, reduced: true });
+    await tab.eval("document.fonts.ready.then(() => 1)");
+    assert.ok((await tab.eval<number>("document.documentElement.scrollHeight")) <= height, `${width}×${height}`);
+  }));
+});
+
+test("with reduced motion the page just changes, and holds still", async () => {
+  await using tab = await site.open("/", { ...VIEW, reduced: true });
+  await tab.until(awake);
+  assert.equal(await tab.eval(`${clickMe}.click(), document.documentElement.dataset.gate ?? 'none'`), "none");
+  await tab.until(at("/persona/"));
+  assert.equal(await tab.eval("document.getAnimations().length"), 0);
+});
+
+test("without JavaScript, or without 3D, both ways are still there to read and follow", async () => {
+  await using home = await site.open("/", { ...VIEW, js: false });
+  assert.ok(await home.eval(`${clickMe}.checkVisibility()`));
+  await using persona = await site.open("/persona/", { ...VIEW, js: false });
+  assert.ok(await persona.eval("[...document.links].filter((a) => a.checkVisibility()).length >= 7 && getComputedStyle(document.querySelector('.gate')).visibility === 'hidden'"));
+});
+
+for (const [width, height] of [[1920, 960], [1440, 900], [1512, 860], [1366, 768], [1280, 800], [1280, 620], [1101, 640], [1024, 768], [768, 1024], [844, 390], [390, 844], [390, 664], [320, 640]]) {
+  test(`at ${width}×${height} nothing covers the name, and it fits`, async () => {
+    await using tab = await site.open("/persona/", { width, height, reduced: true });
+    assert.ok((await tab.eval<number>("document.documentElement.scrollWidth")) <= width);
+    // Every white pixel of the name on its own has to stay white with the rest of the page over it.
+    const only = (css: string) => tab.eval(`(() => { (window.probe ??= document.head.appendChild(document.createElement('style'))).textContent = ${JSON.stringify(css)}; return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))); })()`);
+    const all = (await tab.shot()).toString("base64");
+    await only(".scene, header, .keys, .role, .menu, .out, .now, blockquote { visibility: hidden !important }");
+    const name = (await tab.shot()).toString("base64");
+    const [white, covered] = await tab.eval<[number, number]>(`(async () => {
+      const read = async (b64) => { const map = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(map.width, map.height).getContext('2d'); c.drawImage(map, 0, 0); return c.getImageData(0, 0, map.width, map.height).data; };
+      const [a, b] = await Promise.all([read('${name}'), read('${all}')]);
+      let white = 0, covered = 0;
+      for (let i = 0; i < a.length; i += 4) if (a[i] > 250 && a[i + 1] > 250 && a[i + 2] > 250) { white++; if (b[i] < 250) covered++; }
+      return [white, covered];
+    })()`);
+    assert.ok(white > 1000, `only ${white} white pixels`);
+    assert.equal(covered, 0);
+    assert.deepEqual(tab.errors, []);
+  });
+}

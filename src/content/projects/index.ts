@@ -49,11 +49,11 @@ export const PROJECTS: ProjectMeta[] = [
   },
   {
     slug: "techconcepts", figure: "techconcepts", title: "TechConcepts", kind: "personal",
-    sum: "A free site of short, visual lessons on how technology works. Each one plays a real process step by step, then explains it in plain words, starting with networking.",
+    sum: "A free site of 30 short, visual lessons on how the internet and networks work. Each one plays a real process step by step, then explains it in plain words.",
     stack: ["Astro", "React", "TypeScript", "Cloudflare Workers"],
     links: [{ text: "Visit TechConcepts", href: TECHCONCEPTS_URL }, { text: "Read the write-up", href: "/projects/techconcepts" }],
-    lede: "TechConcepts teaches how technology works by showing it: each lesson plays a real process, such as a laptop asking the network for an address, one step at a time, then explains it in plain words. There's no account and no sign-up. In progress, with the first track, Networking Concepts, at 4 of its 20 lessons.",
-    facts: [["lessons ready", "4 of 20"], ["accounts needed", "0"], ["status", "in progress"]],
+    lede: "TechConcepts teaches how technology works by showing it: each lesson plays a real process, such as a laptop asking the network for an address, one step at a time, then explains it in plain words. It's free, with no account. The first two tracks are complete, with 30 lessons between them.",
+    facts: [["lessons ready", "30"], ["tracks", "2"], ["accounts needed", "0"]],
   },
 ];
 

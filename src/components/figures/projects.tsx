@@ -75,6 +75,6 @@ export const Calcie = () => (
 
 export const Techconcepts = () => (
   <Fig name="techconcepts" className="shot">
-    <img src={`${BASE_PATH}/static/techconcepts/lesson.jpg`} alt="A TechConcepts lesson: a laptop asks a DNS resolver for a web server's address" width="1400" height="797" loading="lazy" />
+    <img src={`${BASE_PATH}/static/techconcepts/home.jpg`} alt="TechConcepts asks: You press Enter. Then what? Below, a laptop, the internet's routers, a DNS resolver and a web server, joined by cables" width="1400" height="930" loading="lazy" />
   </Fig>
 );

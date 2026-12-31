@@ -11,6 +11,13 @@
   blockquote { margin: clamp(12px, 2vh, 20px) 0; font-size: clamp(15px, 1.9vh, 17px); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
   footer { margin-top: 4px; }
 
+  .links { align-items: center; }
+  /* A piece of the other look, out of place on purpose. */
+  .click-me { position: relative; isolation: isolate; padding: .3em .95em .38em; margin-block: -.35em; color: #fff; text-decoration: none; rotate: -4deg; transition: rotate .15s, scale .15s; }
+  .click-me::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #000; transform: skewX(-14deg); box-shadow: 5px 5px 0 #5cd6ff; }
+  .click-me:hover { rotate: 2deg; scale: 1.08; }
+  @media (prefers-reduced-motion: reduce) { .click-me { transition: none; } }
+
   /* What Nay is building now: the app itself. */
   .now { position: absolute; right: var(--side); bottom: 0; height: 39vh; display: flex; align-items: flex-end; gap: clamp(20px, 2.6vw, 40px); text-decoration: none; overflow: hidden; }
   .now .say { display: block; width: 13.5em; padding-bottom: clamp(28px, 6vh, 64px); line-height: 1.4; }
@@ -35,6 +42,7 @@
   }
   /* A phone: the name on two lines, each word its own. */
   @media (max-width: 519px) {
+    .links { column-gap: 18px; }
     h1 { top: calc(27svh - .775em); width: min-content; font-size: 34.6vw; white-space: normal; }
   }
   /* The same phone with the browser's bars showing. */

@@ -117,7 +117,12 @@ export async function openSite({ webgl = true }: { webgl?: boolean } = {}) {
       },
       async until(expression, ms = 20000) {
         const end = performance.now() + ms;
-        while (!(await tab.eval(`Boolean(${expression})`))) {
+        // Asked just as one page gives way to the next, Chrome answers with an error. That only means not yet.
+        const now = () => tab.eval(`Boolean(${expression})`).catch((error: Error) => {
+          if (error.message !== "Inspected target navigated or closed") throw error;
+          return false;
+        });
+        while (!(await now())) {
           if (performance.now() > end) throw new Error(`still not true after ${ms}ms: ${expression}`);
           await wait(25);
         }
@@ -143,7 +148,7 @@ export async function openSite({ webgl = true }: { webgl?: boolean } = {}) {
     if (!js) await send("Emulation.setScriptExecutionDisabled", { value: true });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.port}${BASE_PATH}${route}` });
     await load;
-    if (js) await tab.until("Object.keys(document.querySelector('header nav a') ?? {}).some((key) => key.startsWith('__react'))");
+    if (js) await tab.until("Object.keys(document.querySelector('header nav a, .menu a') ?? {}).some((key) => key.startsWith('__react'))");
     return tab;
   }
 
