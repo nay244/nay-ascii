@@ -15,7 +15,7 @@ test("both groups are in the HTML, in order, each entry with its picture", () =>
 
 test("Calcie links to its site, TechConcepts to its site and write-up", () => {
   const links = hrefs(page("/projects"));
-  for (const l of ["https://calcie.app", "https://techconcepts.naaay-naing.workers.dev", "/projects/techconcepts/"]) assert.ok(links.includes(l), l);
+  for (const l of ["https://calcie.app", "https://techconcepts.app", "/projects/techconcepts/"]) assert.ok(links.includes(l), l);
   assert.ok(!links.includes("/projects/calcie/"));
 });
 

@@ -1,6 +1,6 @@
 import type { FigureName } from "../../components/figures/index.ts";
 
-export const TECHCONCEPTS_URL = "https://techconcepts.naaay-naing.workers.dev";
+export const TECHCONCEPTS_URL = "https://techconcepts.app";
 
 // The projects in the order the Projects page lists them, professional first. One with a lede and facts has its own write-up page.
 export type Kind = "professional" | "personal";

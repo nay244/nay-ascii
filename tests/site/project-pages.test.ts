@@ -64,7 +64,7 @@ test("the Hyper-V waves add up to 213 servers, over 200 of them production", () 
 
 test("the TechConcepts write-up links to the live site and says what is ready", () => {
   const html = page("/projects/techconcepts");
-  assert.ok(hrefs(html).includes("https://techconcepts.naaay-naing.workers.dev"));
+  assert.ok(hrefs(html).includes("https://techconcepts.app"));
   const text = visibleText(html);
   for (const now of ["30 lessons", "How the Internet Works", "Networking Concepts", "You press Enter. Then what?", "CompTIA A+", "Cryptography", "AI Concepts", "Privilege Escalation", "Threat & Vulnerability Management", "two independent sources"]) assert.ok(text.includes(now), now);
 });
