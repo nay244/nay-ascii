@@ -1,0 +1,32 @@
+.page-blog {
+  .entries:first-child { padding-bottom: 0; }
+
+  /* The four series stand in two staggered columns, each with its picture over its words. */
+  .series { grid-template-columns: 1fr 1fr; gap: 44px 52px; align-items: start; padding-bottom: 60px; }
+  .series .entry:nth-child(n) { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .series .entry:nth-child(even) { margin-top: 56px; }
+  .series .entry:nth-child(n) .pic { --cut: polygon(0 14px, 100% 0, calc(100% - 26px) 100%, 14px 100%); order: 0; margin: 0 46px 0 0; padding: 22px 44px 34px 30px; }
+  .series .entry:nth-child(even) .pic { --cut: polygon(26px 0, 100% 14px, calc(100% - 14px) 100%, 0 100%); margin: 0 0 0 46px; }
+  .series .entry:nth-child(n) .say { --cut: polygon(10px 10px, 100% 0, calc(100% - 10px) 100%, 0 calc(100% - 6px)); margin: -26px 0 0; padding: 30px 40px 32px 34px; z-index: 1; }
+  .series .entry:nth-child(odd) :is(.pic, .say) { animation-name: from-the-left; }
+  .series .entry:nth-child(even) :is(.pic, .say) { animation-name: from-the-right; }
+  .series h2 { font-size: clamp(25px, 2.2vw, 34px); }
+
+  details { width: 100%; }
+  summary { position: relative; isolation: isolate; width: fit-content; list-style: none; cursor: pointer; margin: 4px 0 0 6px; padding: .45em 1em .5em; color: var(--paper); font: italic 700 20px/1.1 var(--label); }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: skewX(var(--lean)); }
+  summary:hover::before { background: var(--go); }
+  summary::after { content: "+"; margin-left: .5em; }
+  details[open] summary::after { content: "−"; }
+  details ul { display: grid; gap: 7px; padding: 16px 0 4px; }
+  details li a { line-height: 1.35; display: inline-block; }
+  details li a:hover { text-decoration: underline 2px var(--go); text-underline-offset: 4px; }
+
+  @media (max-width: 819px) {
+    .series { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 44px; }
+    .series .entry:nth-child(even) { margin-top: 0; }
+    .series .entry:nth-child(n) .pic { margin: 0 14px 0 0; padding: 18px 26px 32px 18px; }
+    .series .entry:nth-child(n) .say { margin-left: 10px; padding: 26px 24px 30px; }
+  }
+}

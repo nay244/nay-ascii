@@ -28,17 +28,56 @@ test("Click me shuts the gate and opens it on the Persona Home, and Change back 
   assert.deepEqual(tab.errors, []);
 });
 
-test("the menu leads to the plain pages, and its pick follows the keyboard's focus", async () => {
+const named = (words: string) => `[...document.links].find((a) => a.textContent.includes('${words}'))`;
+
+test("the menu leads through one garden to each page, and its pick follows the keyboard's focus", async () => {
   // One at a time: the scene is heavy work without a graphics card.
-  for (const [name, path] of [["Projects", "/projects/"], ["Blog", "/blog/"], ["Career", "/career/"]]) {
+  for (const [name, path] of [["Projects", "/persona/projects/"], ["Blog", "/persona/blog/"], ["Career", "/persona/career/"]]) {
     await using tab = await site.open("/persona/", VIEW);
-    await tab.until(awake);
-    await tab.eval(`[...document.querySelectorAll('.menu a')].find((a) => a.textContent === '${name}').focus()`);
+    await tab.until(`${awake} && document.querySelector('.scene').dataset.ready !== undefined`);
+    await tab.eval(`document.querySelector('.scene').seen = true, [...document.querySelectorAll('.menu a')].find((a) => a.textContent === '${name}').focus()`);
     await tab.until(`document.querySelector('.menu a.on').textContent === '${name}'`);
     await tab.eval("document.activeElement.click()");
-    await tab.until(at(path));
-    assert.equal(await tab.eval("document.querySelectorAll('header .toggle').length"), 1, path);
+    await tab.until(`location.pathname === '${path}' && document.querySelector('h1').textContent === '${name}'`);
+    assert.equal(await tab.eval("document.querySelector('.scene').seen && !document.documentElement.dataset.gate"), true, path);
+    assert.equal(await tab.eval("document.querySelector('header [aria-current]').textContent"), name);
+    await tab.eval("history.back()");
+    await tab.until("location.pathname === '/persona/' && document.querySelector('h1').textContent === 'Nay Naing'");
+    assert.deepEqual(tab.errors, []);
   }
+});
+
+test("Change back, and a link to a write-up, go through the gate to the main look", async () => {
+  for (const [from, words, to] of [["/persona/projects/", "Change back", "/projects/"], ["/persona/blog/", "Change back", "/blog/"], ["/persona/career/", "Change back", "/career/"], ["/persona/projects/", "Read the write-up", "/projects/azure/"]]) {
+    await using tab = await site.open(from, VIEW);
+    await tab.until(awake);
+    assert.equal(await tab.eval(`${named(words)}.click(), document.documentElement.dataset.gate`), "shut", from);
+    await tab.until(at(to));
+    assert.equal(await tab.eval("document.querySelectorAll('header .toggle').length"), 1, to);
+  }
+});
+
+test("the garden's project tabs and note lists open, and the address remembers them", async () => {
+  await using tab = await site.open("/persona/projects/", VIEW);
+  const shown = "[...document.querySelectorAll('.entry')].filter((e) => e.checkVisibility()).map((e) => e.querySelector('h2').textContent).join()";
+  assert.match(await tab.eval(shown), /^Azure Firewall Migration,/);
+  await tab.eval("document.querySelector('#tab-personal').click()");
+  await tab.until("location.search === '?kind=personal' && !document.querySelector('#panel-personal').hidden");
+  assert.equal(await tab.eval(shown), "Calcie,TechConcepts");
+  await using blog = await site.open("/persona/blog/?open=wgu", VIEW);
+  await blog.until("document.querySelectorAll('details[open]').length === 1");
+  assert.equal(await blog.eval("document.querySelectorAll('details[open] li').length"), 11);
+  assert.deepEqual([...tab.errors, ...blog.errors], []);
+});
+
+test("on a laptop the garden's Career fits one screen, and its words stay on their cards", async () => {
+  await Promise.all([[1920, 960], [1680, 920], [1440, 900], [1512, 860], [1366, 768], [1280, 720], [1280, 620]].map(async ([width, height]) => {
+    await using tab = await site.open("/persona/career/", { width, height, reduced: true });
+    await tab.eval("document.fonts.ready.then(() => 1)");
+    assert.ok((await tab.eval<number>("document.documentElement.scrollHeight")) <= height, `${width}×${height}`);
+    const spare = await tab.eval<number[]>("['.jobs', '.more'].map((card) => document.querySelector(card).getBoundingClientRect().bottom - Math.max(...[...document.querySelectorAll(`${card} :is(li, p)`)].map((e) => e.getBoundingClientRect().bottom)))");
+    assert.ok(spare.every((gap) => gap >= 8), `${width}×${height}: ${spare}`);
+  }));
 });
 
 test("the browser's own Back never lands on a shut gate", async () => {
@@ -81,6 +120,9 @@ test("with reduced motion the page just changes, and holds still", async () => {
   assert.equal(await tab.eval(`${clickMe}.click(), document.documentElement.dataset.gate ?? 'none'`), "none");
   await tab.until(at("/persona/"));
   assert.equal(await tab.eval("document.getAnimations().length"), 0);
+  await tab.eval("document.querySelector('.menu a').click()");
+  await tab.until("document.querySelector('h1').textContent === 'Projects'");
+  assert.equal(await tab.eval("document.getAnimations().length"), 0);
 });
 
 test("if the garden's graphics are lost, the page stands on plain Maple", async () => {
@@ -98,6 +140,8 @@ test("without JavaScript, or without 3D, both ways are still there to read and f
   assert.ok(await home.eval(`${clickMe}.checkVisibility()`));
   await using persona = await site.open("/persona/", { ...VIEW, js: false });
   assert.ok(await persona.eval("[...document.links].filter((a) => a.checkVisibility()).length >= 7 && getComputedStyle(document.querySelector('.gate')).visibility === 'hidden'"));
+  await using projects = await site.open("/persona/projects/", { ...VIEW, js: false });
+  assert.equal(await projects.eval("[...document.querySelectorAll('.entry')].filter((e) => e.checkVisibility()).length"), 5);
 });
 
 for (const [width, height] of [[1920, 960], [1440, 900], [1512, 860], [1366, 768], [1280, 800], [1280, 620], [1101, 640], [1024, 768], [768, 1024], [844, 390], [390, 844], [390, 664], [320, 640]]) {

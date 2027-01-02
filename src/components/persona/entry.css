@@ -1,0 +1,51 @@
+/* The garden's Projects and Blog entries. A dark card holds the picture and a light one the words, and they change sides going down. */
+.entries { display: grid; gap: clamp(40px, 5vw, 76px); padding: clamp(28px, 4vw, 56px) 0 72px; max-width: 1480px; margin: 0 auto; }
+.entry { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-items: center; }
+.pic, .say { position: relative; isolation: isolate; }
+.pic::before, .pic::after, .say::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut); }
+/* A light edge, for the dark stones a dark card can pass over. */
+.pic::before { background: var(--paper); }
+.pic::after { inset: 4px; background: var(--ink); }
+.say::before { background: var(--paper); }
+.pic { --cut: polygon(0 18px, 100% 0, calc(100% - 74px) 100%, 18px calc(100% - 10px)); padding: 26px 74px 26px 40px; margin-right: -46px; animation: from-the-left .5s var(--snap) backwards; }
+.say { --cut: polygon(56px 0, 100% 14px, calc(100% - 20px) 100%, 0 calc(100% - 8px)); padding: 34px 48px 38px 86px; display: grid; justify-items: start; gap: 12px; animation: from-the-right .5s var(--snap) backwards; }
+@keyframes from-the-left { from { translate: -60vw 0; } }
+@keyframes from-the-right { from { translate: 60vw 0; } }
+
+.entry h2 { font: 400 clamp(28px, 2.9vw, 46px)/1.04 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.entry h2 a:hover { text-decoration: underline 4px var(--go); text-underline-offset: 6px; }
+.soft { font: italic 700 20px/1.25 var(--label); }
+.links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 6px 0 0 6px; }
+/* On a light card a piece can't turn light when it's pointed at. */
+.say a.slab:hover { color: var(--paper); }
+.say a.slab:hover::before { background: var(--go); }
+
+/* The still pictures, drawn in Low Sun on Bark. Their own rules, in figures.css, read these. */
+.fig { --bg: #3a1208; --ink: #fdb247; --soft: #fdb247; --red: #fdb247; --on-red: #3a1208; }
+.pic .fig { color: var(--ink); background: none; border-radius: 0; }
+.pic .fig svg { font-size: 19px; }
+.pic .fig .dim { font-size: 17px; }
+.pic .fig rect { rx: 0; }
+.pic .fig rect:not(.dash) { transform-box: fill-box; transform-origin: center; transform: skewX(-8deg); }
+.pic .fig rect:not(.dash, .hot) { fill: var(--bg); }
+.pic .fig .land, .pic .fig .band { fill: var(--deep); stroke: none; }
+.pic .fig .land ~ g text { stroke: none; }
+.pic .fig.shot img, .pic .fig.phones img { border: 3px solid var(--ink); }
+.pic .fig.sheet p { border: 2px solid var(--ink); border-radius: 0; }
+.pic .fig.phones { padding-top: 3%; }
+.pic .fig.phones img { width: 23%; transform: rotate(-6deg); }
+
+@media (min-width: 820px) {
+  .entry:nth-child(even) { grid-template-columns: minmax(0, 12fr) minmax(0, 11fr); }
+  .entry:nth-child(even) .pic { --cut: polygon(74px 0, 100% 14px, calc(100% - 18px) 100%, 0 calc(100% - 12px)); order: 2; margin: 0 0 0 -46px; padding: 26px 40px 26px 74px; animation-name: from-the-right; }
+  .entry:nth-child(even) .say { --cut: polygon(0 12px, 100% 0, calc(100% - 56px) 100%, 20px calc(100% - 6px)); padding: 34px 86px 38px 44px; z-index: 1; animation-name: from-the-left; }
+}
+@media (max-width: 819px) {
+  .entries { margin: 0 -6px; }
+  .entry { grid-template-columns: minmax(0, 1fr); }
+  .pic { --cut: polygon(0 10px, 100% 0, calc(100% - 16px) 100%, 8px 100%); margin: 0 14px 0 0; padding: 20px 26px 30px 18px; }
+  .say { --cut: polygon(8px 10px, 100% 0, calc(100% - 8px) 100%, 0 calc(100% - 8px)); margin: -18px 0 0 10px; padding: 26px 24px 30px 26px; }
+  .pic .fig svg { font-size: 22px; overflow: visible; }
+  .pic .fig .dim { font-size: 19px; }
+  .pic .fig .lead { font-size: 25px; }
+}

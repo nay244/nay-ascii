@@ -5,7 +5,7 @@ import { projMatrix, viewMatrix } from "../../src/lib/scene/gl.ts";
 import { garden, GROUPS } from "../../src/lib/scene/garden.ts";
 import { LEAF } from "../../src/lib/scene/leaf.ts";
 import { SHADE, STONE, STRIDE } from "../../src/lib/scene/mesh.ts";
-import { ABOVE, HOME, LOOKS } from "../../src/lib/scene/shots.ts";
+import { ABOVE, HOME, LOOKS, PLACES } from "../../src/lib/scene/shots.ts";
 import { between, settle } from "../../src/lib/scene/stage.ts";
 
 test("the camera moves from one shot to the other exactly", () => {
@@ -17,7 +17,7 @@ test("the camera moves from one shot to the other exactly", () => {
 });
 
 test("a camera sees what it looks at in the middle of the screen, moved by the shot's shift", () => {
-  for (const [name, shot] of Object.entries({ above: ABOVE, home: HOME, ...Object.fromEntries(Object.entries(LOOKS).map(([name, look]) => [name, { ...HOME, ...look }])) })) {
+  for (const [name, shot] of Object.entries({ above: ABOVE, ...PLACES, ...Object.fromEntries(Object.entries(LOOKS).map(([name, look]) => [`leaning to ${name}`, { ...HOME, ...look }])) })) {
     const v = viewMatrix(shot), p = projMatrix(shot.fov, 1.6, shot.shift as [number, number]);
     const [x, y, z] = [0, 1, 2].map((r) => v[r] * shot.at[0] + v[4 + r] * shot.at[1] + v[8 + r] * shot.at[2] + v[12 + r]);
     assert.ok(z < 0, `${name} is behind the camera`);

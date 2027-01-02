@@ -1,0 +1,29 @@
+/* The top of the garden's Projects, Blog and Career. */
+.bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 22px var(--edge) 0; }
+.bar nav { display: flex; gap: 6px; }
+.bar > :last-child { margin-left: auto; }
+.bar [aria-current] { color: var(--ink); }
+.bar [aria-current]::before { background: var(--paper); }
+
+.head { padding: clamp(20px, 3.4vh, 40px) var(--edge) 0; }
+/* The piece picked from the menu, grown to run in from the window's edge. */
+.title {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: .22em; width: fit-content; max-width: 100%; font-size: clamp(50px, 8.4vw, 136px);
+  padding: .13em .5em .19em 0; margin: .34em 0 .1em; transform: rotate(var(--rise)); transform-origin: 0 50%; animation: slam .5s var(--snap) backwards;
+}
+.title::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 -40vw; background: var(--ink); transform: skewX(var(--lean)); }
+.title .cut { transform: skewX(calc(var(--lean) * .6)); }
+.title .cut::before, .title .cut::after { text-shadow: none; }
+.title i { height: .56em; aspect-ratio: 2; flex: none; background: var(--paper); }
+.page .body { padding: 0 var(--edge); }
+@keyframes slam { from { translate: 70vw -7.36vw; } }
+.lede { position: relative; isolation: isolate; width: fit-content; max-width: 34em; padding: .7em 1.3em .8em 1.1em; margin: 0 0 0 .6em; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.4; }
+.lede::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); clip-path: polygon(0 8px, 100% 0, calc(100% - 16px) 100%, 10px calc(100% - 5px)); }
+
+@media (max-width: 819px) {
+  .bar { flex-wrap: wrap; padding: 14px 16px 0; }
+  .bar nav { order: 1; flex-basis: 100%; }
+  .page .body { padding: 0 16px; }
+  .title { font-size: clamp(44px, 14vw, 92px); }
+  .title i { height: .48em; }
+}

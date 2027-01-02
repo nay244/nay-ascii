@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { BASE_PATH } from "@/lib/base";
 import type { Stop } from "@/lib/scene/shots";
 import { lookAt } from "./Scene";
 
@@ -26,10 +26,10 @@ export function Menu() {
       <ul>
         {STOPS.map(({ name, stop }, i) => (
           <li key={stop}>
-            <a href={`${BASE_PATH}/${stop}/`} className={i === picked ? "on" : undefined} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} data-gate-to={stop}>
+            <Link href={`/persona/${stop}/`} className={i === picked ? "on" : undefined} onMouseEnter={() => pick(i)} onFocus={() => pick(i)}>
               <span>{name}</span>
               <i style={{ mask: `var(--sign-${stop}) center / contain no-repeat` }} aria-hidden="true" />
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

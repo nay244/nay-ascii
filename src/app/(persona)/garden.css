@@ -1,0 +1,75 @@
+/* What every page of the garden shares: its colours, its type, the garden itself and the pieces that stand on it. Each page's own
+   rules carry its name, since a page's stylesheet stays on once visited. */
+/* Declared here and not with next/font, which preloads the fonts of every root layout on every page. */
+@font-face { font-family: "Dela Gothic One"; src: url("../../fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../../fonts/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../../fonts/barlow-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+:root {
+  color-scheme: light;
+  --display: "Dela Gothic One", "Arial Black", sans-serif; --label: "Barlow Condensed", "Arial Narrow", sans-serif; --text: "Barlow", sans-serif;
+  /* Four colours: Maple, Clay, Bark and Low Sun. Bark and Low Sun do the work of black and white. Maple and Clay are about as
+     bright as each other, so nothing small is set in one on the other, or in Maple on Bark.
+     The drawing reads these too, so they stay six-digit hex. */
+  --go: #c12904; --deep: #a94f1c; --ink: #3a1208; --paper: #fdb247;
+  /* The slope of the line, and the lean of everything standing on it. */
+  --rise: -6deg; --lean: -14deg;
+  --snap: cubic-bezier(.16, 1, .3, 1);
+  --edge: clamp(16px, 4.4vw, 72px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { overflow-x: clip; background: var(--go); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 400 18px/1.55 var(--text); min-height: 100svh; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+b { font-weight: inherit; }
+ul { list-style: none; }
+img, svg { display: block; }
+/* Bark with a Low Sun edge, so it shows on any of the colours. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--paper); z-index: 5; }
+::selection { background: var(--ink); color: var(--paper); }
+
+/* As tall as a phone's window ever gets, so the garden isn't drawn again each time the address bar slides away. */
+.scene { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; z-index: -1; opacity: 0; }
+.scene[data-ready] { opacity: 1; }
+.scene[hidden] { display: none; }
+/* Maple leaves blowing in from the tree, behind every word. Each has its own start, size and pace, set in Scene.tsx. */
+.leaves { position: fixed; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+.leaves svg { position: absolute; top: -80px; stroke: var(--ink); stroke-width: .05; stroke-linejoin: round; animation: blow linear infinite, flutter ease-in-out infinite alternate; }
+@keyframes blow { to { translate: -75vw calc(100vh + 160px); } }
+@keyframes flutter { from { rotate: 1 .4 .5 -50deg; } to { rotate: 1 .4 .5 210deg; } }
+
+/* A piece with leaning ends. The shape is behind the words, so a focus ring isn't clipped. */
+.slab { position: relative; isolation: isolate; display: inline-flex; align-items: center; font: italic 700 21px/1.1 var(--label); padding: .5em 1em .56em; color: var(--paper); white-space: nowrap; }
+.slab::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: skewX(var(--lean)); }
+a.slab:hover { color: var(--ink); }
+a.slab:hover::before { background: var(--paper); }
+
+.slab svg { width: 40px; fill: currentColor; }
+.back svg { margin-right: .6em; }
+
+/* A title is cut along the line and its two halves knocked out of register. The real text stays, and CSS draws the halves over it. */
+.cut {
+  position: relative; width: fit-content; font: 400 1em/.98 var(--display); letter-spacing: -.02em; word-spacing: .1em; white-space: nowrap;
+  color: transparent; transform: rotate(var(--rise)) skewX(calc(var(--lean) * .6));
+}
+.cut::before, .cut::after {
+  content: attr(data-t); position: absolute; inset: 0; color: var(--paper);
+  /* A dark edge all round, for the sun and the leaves behind it, and a deep one underneath. */
+  text-shadow: -.018em -.012em 0 var(--ink), .014em -.018em 0 var(--ink), -.02em .012em 0 var(--ink), -.006em -.02em 0 var(--ink), .012em .012em 0 var(--ink), .024em .024em 0 var(--ink), .036em .036em 0 var(--ink), .048em .048em 0 var(--ink), .06em .06em 0 var(--ink), .072em .072em 0 var(--ink);
+}
+@supports (content: "a" / "b") { .cut::before, .cut::after { content: attr(data-t) / ""; } }
+.cut::before { clip-path: polygon(-20% -40%, 120% -40%, 120% 38%, -20% 66%); translate: -.05em 0; animation: from-left .5s var(--snap) backwards; }
+.cut::after { clip-path: polygon(-20% 67%, 120% 39%, 120% 150%, -20% 150%); translate: .05em 0; animation: from-right .5s var(--snap) backwards; }
+.cut::selection { background: transparent; }
+/* The halves come together as the gate opens, not behind it. */
+[data-gate^="shut"] .cut::before, [data-gate^="shut"] .cut::after { animation: none; }
+@keyframes from-left { from { translate: -.4em .04em; } }
+@keyframes from-right { from { translate: .4em -.04em; } }
+
+
+@media (max-width: 819px) {
+  body { font-size: 17px; }
+  .slab { font-size: clamp(15px, 4.6vw, 19px); padding: .55em .8em .6em; }
+  .slab svg { width: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .leaves { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }

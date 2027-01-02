@@ -1,0 +1,8 @@
+.page-projects .kinds { display: flex; gap: 8px; margin: 30px 0 0 8px; }
+.page-projects .kinds button { position: relative; isolation: isolate; white-space: nowrap; color: var(--ink); background: none; border: 0; cursor: pointer; font: italic 700 clamp(23px, 2vw, 30px)/1 var(--label); padding: .5em 1.1em .56em; transition: translate .2s var(--snap); }
+.page-projects .kinds button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform: skewX(var(--lean)); }
+.page-projects .kinds [aria-selected="true"] { color: var(--paper); translate: 0 8px; }
+.page-projects .kinds [aria-selected="true"]::before { background: var(--ink); box-shadow: 0 0 0 4px var(--paper); }
+.page-projects .kinds [aria-selected="false"]:hover { translate: 0 4px; }
+.keep { white-space: nowrap; }
+@media (max-width: 819px) { .page-projects .kinds button { padding-inline: .8em; } }
