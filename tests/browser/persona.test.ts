@@ -75,6 +75,20 @@ test("on a laptop the whole page fits one screen", async () => {
   }));
 });
 
+test("Calcie's phone never covers the words around it", async () => {
+  for (const width of [320, 390, 480, 600, 819, 820, 1100, 1280]) {
+    await using tab = await site.open("/persona/", { width, height: 800, reduced: true });
+    await tab.eval("document.fonts.ready.then(() => 1)");
+    assert.equal(await tab.eval(`(() => {
+      const phone = document.querySelector('.now img').getBoundingClientRect(), words = document.createRange();
+      return [...document.querySelectorAll('blockquote p, blockquote footer, .role')].filter((el) => {
+        words.selectNodeContents(el);
+        return [...words.getClientRects()].some((line) => line.right > phone.left && line.left < phone.right && line.bottom > phone.top && line.top < phone.bottom);
+      }).length;
+    })()`), 0, `${width} wide`);
+  }
+});
+
 test("with reduced motion the page just changes, and holds still", async () => {
   await using tab = await site.open("/", { ...VIEW, reduced: true });
   await tab.until(awake);
