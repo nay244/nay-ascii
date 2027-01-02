@@ -33,7 +33,7 @@ export type Stage = {
 };
 
 export function createStage(canvas: HTMLCanvasElement, { reduced }: { reduced: boolean }): Stage | null {
-  const inks: Inks = { go: ink("--go"), deep: ink("--deep"), ray: ink("--ray") };
+  const inks: Inks = { go: ink("--go"), deep: ink("--deep"), ink: ink("--ink"), paper: ink("--paper") };
   const painter = createPainter(canvas, new Float32Array(room().data), inks);
   if (!painter) return null;
 

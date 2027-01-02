@@ -1,4 +1,4 @@
-// The gate that hides the change between the two Homes: two black halves of the screen that slide shut along a slope, carrying a
+// The gate that hides the change between the two Homes: two dark halves of the screen that slide shut along a slope, carrying a
 // sign, and slide on past each other once the next page is in place. The two looks share no styles, so going from one to
 // the other loads a whole new page, and that page has to start with the gate already shut.
 export type Sign = "home" | "projects" | "blog" | "career";

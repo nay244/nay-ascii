@@ -1,7 +1,7 @@
 // A growing list of flat-shaded triangles. Each vertex: position, normal, material, part.
 export type V3 = readonly [number, number, number];
 
-// The scene is drawn in five inks. LAMP is white that never falls into shade.
+// The scene is drawn in five inks. LAMP is PAPER that never falls into shade.
 export const INK = 0, PAPER = 1, GO = 2, DEEP = 3, LAMP = 4;
 export const STRIDE = 8;
 

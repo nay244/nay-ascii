@@ -24,7 +24,7 @@ void main() {
 const SOLID_F = `#version 300 es
 precision highp float;
 flat in vec3 n; flat in float mat; in float far;
-uniform float dot_; uniform vec3 go; uniform vec3 deep;
+uniform float dot_; uniform vec3 go; uniform vec3 deep; uniform vec3 ink; uniform vec3 paper;
 layout(location=0) out vec4 color; layout(location=1) out vec4 shape;
 float screen(float amount) {
   vec2 p = mat2(.8, -.6, .6, .8) * gl_FragCoord.xy / dot_;
@@ -33,11 +33,11 @@ float screen(float amount) {
 void main() {
   float l = dot(n, vec3(${LIGHT.map((v) => v.toFixed(5))}));
   int m = int(mat + .5);
-  vec3 c = vec3(0);
-  if (m == 1) c = l > .5 ? vec3(1) : l > .2 ? mix(vec3(1), go, screen(.3)) : mix(go, deep, screen(.36));
-  if (m == 2) c = l > .5 ? go : mix(go, deep, screen(l > .1 ? .32 : .52));
-  if (m == 3) c = l > .5 ? deep : mix(deep, vec3(0), screen(l > .1 ? .3 : .5));
-  if (m == 4) c = vec3(1);
+  vec3 c = ink;
+  if (m == 1) c = l > .5 ? paper : l > .2 ? mix(paper, go, screen(.3)) : mix(go, ink, screen(.36));
+  if (m == 2) c = l > .5 ? go : mix(go, ink, screen(l > .1 ? .32 : .52));
+  if (m == 3) c = l > .5 ? deep : mix(deep, ink, screen(l > .1 ? .3 : .5));
+  if (m == 4) c = paper;
   // Distance washes everything out toward the sky, in three steps rather than a smooth fog.
   float haze = floor(clamp((far - 45.) / 150., 0., .99) * 4.) / 4.;
   c = mix(c, go, haze);
@@ -52,7 +52,7 @@ void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 
 // Draws the ink lines where depth or facing jumps, and the sky, whose rays spread from one far point.
 const INK_F = `#version 300 es
 precision highp float;
-uniform sampler2D color; uniform sampler2D shape; uniform vec2 out_; uniform vec2 vanish; uniform float px; uniform float phase; uniform vec3 go; uniform vec3 ray;
+uniform sampler2D color; uniform sampler2D shape; uniform vec2 out_; uniform vec2 vanish; uniform float px; uniform float phase; uniform vec3 go; uniform vec3 deep; uniform vec3 ink;
 out vec4 o;
 float depth(vec4 s) { return (s.x * 255. + s.y) / 255. * 400.; }
 vec3 at(vec2 uv) {
@@ -60,7 +60,7 @@ vec3 at(vec2 uv) {
   if (s.w == 0. && s.x == 0. && s.y == 0. && s.z == 0.) {
     vec2 v = uv * out_ - vanish; float a = atan(v.y, v.x) * 22.;
     float h = fract(sin(floor(a) * 91.7 + phase) * 4375.5), w = abs(fract(a) - .5) * 2.;
-    return mix(go, ray, step(w, h * .75) * step(out_.y * (.16 + h * .3), length(v)));
+    return mix(go, deep, step(w, h * .75) * step(out_.y * (.16 + h * .3), length(v)));
   }
   vec3 c = texture(color, uv).rgb;
   float r = px * clamp(14. / d, .55, 2.); vec2 e = r / out_;
@@ -69,7 +69,7 @@ vec3 at(vec2 uv) {
   float jump = max(abs(da + db - 2. * d), abs(df + dg - 2. * d)) / d;
   float turn = max(max(abs(a.z - s.z), abs(b.z - s.z)), max(abs(f.z - s.z), abs(g.z - s.z)));
   bool line = d < 150. && (jump > .05 || (turn > .02 && d < 70.));
-  return line ? (s.w < .5 ? mix(c, go, .55) : vec3(0)) : c;
+  return line ? (s.w < .5 ? mix(c, go, .55) : ink) : c;
 }
 void main() {
   // Four samples a pixel, since the lines are drawn here, after any smoothing of the shapes.
@@ -107,7 +107,7 @@ export function projMatrix(fov: number, aspect: number, [sx, sy]: [number, numbe
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
 }
 
-export type Inks = { go: V3; deep: V3; ray: V3 };
+export type Inks = Record<"go" | "deep" | "ink" | "paper", V3>;
 export type Painter = { draw(shot: Shot, wake: number, phase: number): void; destroy(): void };
 
 export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, inks: Inks): Painter | null {
@@ -155,8 +155,8 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
   }
 
   const u = (p: WebGLProgram, name: string) => gl.getUniformLocation(p, name);
-  const S = Object.fromEntries(["view", "proj", "wake", "pole", "dot_", "go", "deep"].map((n) => [n, u(solid, n)]));
-  const I = Object.fromEntries(["color", "shape", "out_", "vanish", "px", "phase", "go", "ray"].map((n) => [n, u(ink, n)]));
+  const S = Object.fromEntries(["view", "proj", "wake", "pole", "dot_", "go", "deep", "ink", "paper"].map((n) => [n, u(solid, n)]));
+  const I = Object.fromEntries(["color", "shape", "out_", "vanish", "px", "phase", "go", "deep", "ink"].map((n) => [n, u(ink, n)]));
 
   return {
     draw(shot, wake, phase) {
@@ -177,8 +177,7 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
       gl.uniform1f(S.wake, wake);
       gl.uniform3f(S.pole, ...CHAIR);
       gl.uniform1f(S.dot_, (w / canvas.width) * css * 5);
-      gl.uniform3fv(S.go, inks.go);
-      gl.uniform3fv(S.deep, inks.deep);
+      for (const name of ["go", "deep", "ink", "paper"] as const) gl.uniform3fv(S[name], inks[name]);
       gl.drawArrays(gl.TRIANGLES, 0, data.length / STRIDE);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -200,8 +199,7 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
       gl.uniform2f(I.vanish, (((proj[0] * x + proj[8] * z) / -z + 1) / 2) * canvas.width, (((proj[5] * y + proj[9] * z) / -z + 1) / 2) * canvas.height);
       gl.uniform1f(I.px, css * 1.1);
       gl.uniform1f(I.phase, phase);
-      gl.uniform3fv(I.go, inks.go);
-      gl.uniform3fv(I.ray, inks.ray);
+      for (const name of ["go", "deep", "ink"] as const) gl.uniform3fv(I[name], inks[name]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy() {

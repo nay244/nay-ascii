@@ -7,10 +7,10 @@
 :root {
   color-scheme: light;
   --display: "Dela Gothic One", "Arial Black", sans-serif; --label: "Barlow Condensed", "Arial Narrow", sans-serif; --text: "Barlow", sans-serif;
-  /* One colour, and black and white. The scene reads these too, so they stay six-digit hex. */
-  --go: #5cd6ff; --deep: #003f63; --ray: #49c8f2; --ink: #000000; --paper: #ffffff;
-  /* Amber is only for what's still being built. */
-  --wait: #ffc21a;
+  /* Four colours: Maple, Clay, Bark and Low Sun. Bark and Low Sun do the work of black and white. Maple and Clay are about as
+     bright as each other, so nothing small is set in one on the other, or in Maple on Bark.
+     The scene reads these too, so they stay six-digit hex. */
+  --go: #c12904; --deep: #a94f1c; --ink: #3a1208; --paper: #fdb247;
   /* The slope of the line, and the lean of everything standing on it. */
   --rise: -6deg; --lean: -14deg;
   --snap: cubic-bezier(.16, 1, .3, 1);
@@ -27,9 +27,9 @@ b { font-weight: inherit; }
 ul { list-style: none; }
 img, svg { display: block; }
 button { background: none; border: 0; cursor: pointer; }
-/* Black with a white edge, so it shows on any of the colours. */
+/* Bark with a Low Sun edge, so it shows on any of the colours. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--paper); z-index: 5; }
-::selection { background: var(--ink); color: var(--go); }
+::selection { background: var(--ink); color: var(--paper); }
 
 .scene { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; z-index: -1; opacity: 0; }
 .scene[data-ready] { opacity: 1; }
@@ -38,19 +38,19 @@ button { background: none; border: 0; cursor: pointer; }
 /* A piece with leaning ends. The shape is behind the words, so a focus ring isn't clipped. */
 .slab { position: relative; isolation: isolate; display: inline-flex; align-items: center; font: italic 700 21px/1.1 var(--label); padding: .5em 1em .56em; color: var(--paper); white-space: nowrap; }
 .slab::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: skewX(var(--lean)); }
-a.slab:hover { color: var(--go); }
+a.slab:hover { color: var(--ink); }
+a.slab:hover::before { background: var(--paper); }
 
-/* A letter that works a control is drawn on it. */
+/* A letter that works a control is drawn on it. Its edge shows on a dark piece and melts into a light one. */
 [data-keys="on"] [data-key]::after {
   content: attr(data-key); display: inline-block; margin-left: .55em; min-width: 1.5em; padding: .12em .3em .16em; text-align: center;
-  font: italic 700 .72em/1.1 var(--label); color: var(--ink); background: var(--go); transform: skewX(var(--lean)); vertical-align: .1em;
+  font: italic 700 .72em/1.1 var(--label); color: var(--paper); background: var(--ink); box-shadow: inset 0 0 0 2px; transform: skewX(var(--lean)); vertical-align: .1em;
 }
 
 header { position: absolute; z-index: 2; left: var(--edge); top: 22px; display: flex; align-items: center; gap: 6px; }
 .back svg { width: 40px; fill: currentColor; margin-right: .6em; }
 .keys { font-size: 16px; }
-.keys b { color: var(--go); margin-left: .3em; }
-.keys[aria-pressed="false"] b { color: inherit; }
+.keys b { margin-left: .3em; }
 .out { position: absolute; right: var(--edge); top: 22px; display: flex; gap: 6px; }
 
 main {
@@ -90,7 +90,8 @@ h1::selection { background: transparent; }
 }
 .menu a::before, .menu span::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--lean)); background: var(--paper); }
 .menu span::before { background: var(--ink); clip-path: inset(0 100% 0 0); transition: clip-path .22s var(--snap); }
-.menu i { height: .62em; background: var(--go); width: 0; opacity: 0; transition: width .22s var(--snap); }
+[data-keys] .menu a:not(.on)::after { background: var(--go); }
+.menu i { height: .62em; background: var(--paper); width: 0; opacity: 0; transition: width .22s var(--snap); }
 .menu .on { color: var(--paper); translate: -26px 0; }
 .menu .on span::before { clip-path: inset(0); }
 .menu .on i { width: 1.24em; opacity: 1; }
@@ -103,7 +104,7 @@ footer::before { content: ""; position: absolute; inset: 0; z-index: -1; backgro
 .now { grid-area: now; align-self: end; position: relative; isolation: isolate; width: 380px; min-height: 148px; padding: 18px 150px 18px 30px; transition: translate .2s var(--snap); }
 .now::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); transform: skewX(var(--lean)); }
 .now:hover { translate: -8px 0; }
-.now small { display: block; width: fit-content; background: var(--wait); font: italic 700 18px/1 var(--label); padding: 4px 12px 6px; margin-left: -8px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.now small { display: block; width: fit-content; color: var(--paper); background: var(--go); font: italic 700 20px/1 var(--label); padding: 4px 12px 6px; margin-left: -8px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .now b { display: block; font: 400 34px/1.15 var(--display); letter-spacing: -.02em; }
 .now .say > span { display: block; font-size: 16px; line-height: 1.3; }
 .now img { position: absolute; right: 30px; bottom: 14px; width: 104px; height: auto; border: 3px solid var(--ink); border-radius: 15px; transform: rotate(7deg); }

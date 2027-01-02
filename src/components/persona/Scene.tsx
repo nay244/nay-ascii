@@ -8,7 +8,7 @@ let stage: Stage | null = null;
 
 export const lookAt = (stop: Stop) => stage?.look(stop);
 
-// The operations room. Without WebGL the canvas stays hidden and the page stands on plain blue.
+// The operations room. Without WebGL the canvas stays hidden and the page stands on plain red.
 export function Scene() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {

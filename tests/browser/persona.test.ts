@@ -94,19 +94,21 @@ for (const [width, height] of [[1920, 960], [1440, 900], [1512, 860], [1366, 768
   test(`at ${width}×${height} nothing covers the name, and it fits`, async () => {
     await using tab = await site.open("/persona/", { width, height, reduced: true });
     assert.ok((await tab.eval<number>("document.documentElement.scrollWidth")) <= width);
-    // Every white pixel of the name on its own has to stay white with the rest of the page over it.
+    // Every Low Sun pixel of the name on its own has to stay that colour with the rest of the page over it.
     const only = (css: string) => tab.eval(`(() => { (window.probe ??= document.head.appendChild(document.createElement('style'))).textContent = ${JSON.stringify(css)}; return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))); })()`);
     const all = (await tab.shot()).toString("base64");
     await only(".scene, header, .keys, .role, .menu, .out, .now, blockquote { visibility: hidden !important }");
     const name = (await tab.shot()).toString("base64");
-    const [white, covered] = await tab.eval<[number, number]>(`(async () => {
+    const [lit, covered] = await tab.eval<[number, number]>(`(async () => {
       const read = async (b64) => { const map = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(map.width, map.height).getContext('2d'); c.drawImage(map, 0, 0); return c.getImageData(0, 0, map.width, map.height).data; };
       const [a, b] = await Promise.all([read('${name}'), read('${all}')]);
-      let white = 0, covered = 0;
-      for (let i = 0; i < a.length; i += 4) if (a[i] > 250 && a[i + 1] > 250 && a[i + 2] > 250) { white++; if (b[i] < 250) covered++; }
-      return [white, covered];
+      let lit = 0, covered = 0;
+      // Solid pixels of the name only: its soft edges blend a little differently over the scene.
+      const sun = (d, i, off) => [253, 178, 71].every((v, c) => Math.abs(d[i + c] - v) <= off);
+      for (let i = 0; i < a.length; i += 4) if (sun(a, i, 0)) { lit++; if (!sun(b, i, 5)) covered++; }
+      return [lit, covered];
     })()`);
-    assert.ok(white > 1000, `only ${white} white pixels`);
+    assert.ok(lit > 1000, `only ${lit} pixels of the name`);
     assert.equal(covered, 0);
     assert.deepEqual(tab.errors, []);
   });

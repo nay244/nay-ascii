@@ -126,7 +126,7 @@ export function room(): Mesh {
   for (const [z, xs] of [[-10.5, [-9.6, -4.2, 1.2, 6.6]], [-6.6, [-7, -1.4, 4.4]]] as const)
     for (const x of xs) desk(m, x, z, 1, [DEEP, GO, DEEP].map((mat) => monitor(mat, 0.1 + roll() * 0.6)));
 
-  desk(m, -0.9, -1.4, 1.25, [monitor(DEEP, 0.62, waves), monitor(GO, 0.72, servers), monitor(DEEP, 0.82, stages)]);
+  desk(m, -0.9, -1.4, 1.25, [monitor(INK, 0.62, waves), monitor(GO, 0.72, servers), monitor(INK, 0.82, stages)]);
   m.put(bowl(), [1.5, 1.4, -0.85], 0.3, 1.05);
   m.turned(-3.45, -0.95, [[0.13, 1.4], [0.13, 1.72], [0, 1.72]], [PAPER, INK]);
   // Turned a little, as if someone had just got up.

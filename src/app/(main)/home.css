@@ -13,8 +13,8 @@
 
   .links { align-items: center; }
   /* A piece of the other look, out of place on purpose. */
-  .click-me { position: relative; isolation: isolate; padding: .3em .95em .38em; margin-block: -.35em; color: #fff; text-decoration: none; rotate: -4deg; transition: rotate .15s, scale .15s; }
-  .click-me::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #000; transform: skewX(-14deg); box-shadow: 5px 5px 0 #5cd6ff; }
+  .click-me { position: relative; isolation: isolate; padding: .3em .95em .38em; margin-block: -.35em; color: #fdb247; text-decoration: none; rotate: -4deg; transition: rotate .15s, scale .15s; }
+  .click-me::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #3a1208; transform: skewX(-14deg); box-shadow: 5px 5px 0 #c12904; }
   .click-me:hover { rotate: 2deg; scale: 1.08; }
   @media (prefers-reduced-motion: reduce) { .click-me { transition: none; } }
 
