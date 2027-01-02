@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Keys } from "@/components/persona/Keys";
 import { Menu } from "@/components/persona/Menu";
 import { Scene } from "@/components/persona/Scene";
 import { BASE_PATH } from "@/lib/base";
@@ -14,14 +13,13 @@ export default function PersonaHome() {
     <>
       <Scene />
       <header>
-        <a className="slab back" href={`${BASE_PATH}/`} data-gate-to="home" data-key="X" aria-keyshortcuts="X">
+        <a className="slab back" href={`${BASE_PATH}/`} data-gate-to="home">
           {/* The same N and a half as app/icon.svg. */}
           <svg viewBox="0 0 500 270" aria-hidden="true">
             <path d="M96 0H120A104 104 0 0 0 224 104V0H320V174A96 96 0 0 1 224 270H200A104 104 0 0 0 96 166V270H0V96A96 96 0 0 1 96 0ZM340 82A104 104 0 0 0 404 104V0H500V270H380A104 104 0 0 0 340 188Z" />
           </svg>
           Change back
         </a>
-        <Keys />
       </header>
       <main>
         <div className="who">

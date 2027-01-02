@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
-import { openSite, type Tab } from "./chrome.ts";
+import { openSite } from "./chrome.ts";
 
 let site: Awaited<ReturnType<typeof openSite>>;
 before(async () => { site = await openSite(); });
@@ -12,11 +12,6 @@ const clear = "!document.documentElement.dataset.gate && getComputedStyle(docume
 const awake = "history.state?.__NA";
 // On a page, awake, with nothing in front of it.
 const at = (path: string) => `document.readyState === 'complete' && location.pathname + location.search === '${path}' && ${awake} && ${clear}`;
-async function press(tab: Tab, key: string) {
-  // The page is marked in the same breath as it starts listening for keys.
-  await tab.until(`${awake} && document.documentElement.dataset.keys !== undefined`);
-  for (const type of ["keyDown", "keyUp"]) await tab.send("Input.dispatchKeyEvent", { type, key });
-}
 const clickMe = "[...document.links].find((a) => a.textContent === 'Click me')";
 
 test("Click me shuts the gate and opens it on the Persona Home, and Change back returns to the pond", async () => {
@@ -33,26 +28,17 @@ test("Click me shuts the gate and opens it on the Persona Home, and Change back 
   assert.deepEqual(tab.errors, []);
 });
 
-test("its letters lead to the plain pages, and X changes back", async () => {
+test("the menu leads to the plain pages, and its pick follows the keyboard's focus", async () => {
   // One at a time: the scene is heavy work without a graphics card.
-  for (const [key, path] of [["p", "/projects/"], ["b", "/blog/"], ["c", "/career/"], ["x", "/"]]) {
+  for (const [name, path] of [["Projects", "/projects/"], ["Blog", "/blog/"], ["Career", "/career/"]]) {
     await using tab = await site.open("/persona/", VIEW);
-    await press(tab, key);
+    await tab.until(awake);
+    await tab.eval(`[...document.querySelectorAll('.menu a')].find((a) => a.textContent === '${name}').focus()`);
+    await tab.until(`document.querySelector('.menu a.on').textContent === '${name}'`);
+    await tab.eval("document.activeElement.click()");
     await tab.until(at(path));
     assert.equal(await tab.eval("document.querySelectorAll('header .toggle').length"), 1, path);
   }
-});
-
-test("arrows move the menu's pick, and shortcuts can be turned off and stay off", async () => {
-  await using tab = await site.open("/persona/", VIEW);
-  await tab.eval("document.querySelector('.menu a').focus()");
-  await press(tab, "ArrowDown");
-  assert.equal(await tab.eval("document.activeElement.textContent"), "Blog");
-  assert.equal(await tab.eval("document.querySelector('.menu a.on').textContent"), "Blog");
-  await tab.eval("document.querySelector('.keys').click()");
-  await press(tab, "x");
-  await new Promise((done) => setTimeout(done, 400));
-  assert.equal(await tab.eval("location.pathname + localStorage.getItem('keys')"), "/persona/off");
 });
 
 test("the browser's own Back never lands on a shut gate", async () => {
@@ -121,7 +107,7 @@ for (const [width, height] of [[1920, 960], [1440, 900], [1512, 860], [1366, 768
     // Every Low Sun pixel of the name on its own has to stay that colour with the rest of the page over it.
     const only = (css: string) => tab.eval(`(() => { (window.probe ??= document.head.appendChild(document.createElement('style'))).textContent = ${JSON.stringify(css)}; return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))); })()`);
     const all = (await tab.shot()).toString("base64");
-    await only(".scene, header, .keys, .role, .menu, .out, .now, blockquote { visibility: hidden !important }");
+    await only(".scene, header, .role, .menu, .out, .now, blockquote { visibility: hidden !important }");
     const name = (await tab.shot()).toString("base64");
     const [lit, covered] = await tab.eval<[number, number]>(`(async () => {
       const read = async (b64) => { const map = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob()), c = new OffscreenCanvas(map.width, map.height).getContext('2d'); c.drawImage(map, 0, 0); return c.getImageData(0, 0, map.width, map.height).data; };

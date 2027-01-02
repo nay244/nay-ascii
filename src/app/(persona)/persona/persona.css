@@ -24,7 +24,6 @@ a { color: inherit; text-decoration: none; }
 b { font-weight: inherit; }
 ul { list-style: none; }
 img, svg { display: block; }
-button { background: none; border: 0; cursor: pointer; }
 /* Bark with a Low Sun edge, so it shows on any of the colours. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--paper); z-index: 5; }
 ::selection { background: var(--ink); color: var(--paper); }
@@ -45,16 +44,8 @@ button { background: none; border: 0; cursor: pointer; }
 a.slab:hover { color: var(--ink); }
 a.slab:hover::before { background: var(--paper); }
 
-/* A letter that works a control is drawn on it. Its edge shows on a dark piece and melts into a light one. */
-[data-keys="on"] [data-key]::after {
-  content: attr(data-key); display: inline-block; margin-left: .55em; min-width: 1.5em; padding: .12em .3em .16em; text-align: center;
-  font: italic 700 .72em/1.1 var(--label); color: var(--paper); background: var(--ink); box-shadow: inset 0 0 0 2px; transform: skewX(var(--lean)); vertical-align: .1em;
-}
-
-header { position: absolute; z-index: 2; left: var(--edge); top: 22px; display: flex; align-items: center; gap: 6px; }
+header { position: absolute; z-index: 2; left: var(--edge); top: 22px; }
 .back svg { width: 40px; fill: currentColor; margin-right: .6em; }
-.keys { font-size: 16px; }
-.keys b { margin-left: .3em; }
 .out { position: absolute; right: var(--edge); top: 22px; display: flex; gap: 6px; }
 
 main {
@@ -95,7 +86,6 @@ h1::selection { background: transparent; }
 }
 .menu a::before, .menu span::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--lean)); background: var(--paper); }
 .menu span::before { background: var(--ink); clip-path: inset(0 100% 0 0); transition: clip-path .22s var(--snap); }
-[data-keys] .menu a:not(.on)::after { background: var(--go); }
 .menu i { height: .62em; background: var(--paper); width: 0; opacity: 0; transition: width .22s var(--snap); }
 .menu .on { color: var(--paper); translate: -26px 0; }
 .menu .on span::before { clip-path: inset(0); }
@@ -124,7 +114,6 @@ footer::before { content: ""; position: absolute; inset: 0; z-index: -1; backgro
 }
 /* A phone on its side: the name keeps clear of the links in the corners. */
 @media (max-height: 480px) and (min-width: 820px) { .who { --name: 22vh; } }
-@media (hover: none), (pointer: coarse), (max-width: 819px) { [data-keys] [data-key]::after { display: none; } .keys { display: none; } }
 @media (max-width: 819px) {
   body { font-size: 17px; }
   main { display: flex; flex-direction: column; padding-bottom: 28px; }
