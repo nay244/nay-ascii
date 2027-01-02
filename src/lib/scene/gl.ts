@@ -1,55 +1,70 @@
-import { cross, LIGHT, STRIDE, unit, type V3 } from "./mesh.ts";
-import { CHAIR } from "./room.ts";
+import { GROUPS, SUNSET } from "./garden.ts";
+import { BARK, CLAY, cross, HILL, LEAVES, LIGHT, MAPLE, SAND, SHADE, STONE, STRIDE, SUN, unit, type V3 } from "./mesh.ts";
 import type { Shot } from "./shots.ts";
 
+// How far apart the rake's teeth are, in metres, and how many rings it draws round each group of stones.
+const RAKE = 0.44, RINGS = 5;
+
 const SOLID_V = `#version 300 es
-layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm; layout(location=2) in vec2 what;
-uniform mat4 view; uniform mat4 proj; uniform float wake; uniform vec3 pole;
-flat out vec3 n; flat out float mat; out float far;
+layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm; layout(location=2) in float what;
+uniform mat4 view; uniform mat4 proj;
+flat out vec3 n; flat out float mat; out float far; out vec3 at;
 void main() {
-  vec3 at = pos; n = nrm; mat = what.x;
-  // The chair comes round to a stop.
-  if (what.y == 1.) {
-    float left = 1. - wake, a = left * left * left * 5., c = cos(a), s = sin(a);
-    mat3 turn = mat3(c, 0, -s, 0, 1, 0, s, 0, c);
-    at = turn * (pos - pole) + pole; n = turn * nrm;
-  }
-  vec4 p = view * vec4(at, 1);
+  n = nrm; mat = what; at = pos;
+  vec4 p = view * vec4(pos, 1);
   far = -p.z; gl_Position = proj * p;
-  // A picture whose moment hasn't come is left out, which leaves its screen dark.
-  if (what.y >= 2. && what.y - 2. > wake) gl_Position = vec4(2, 2, 2, 1);
 }`;
 
 // Each face takes one of its material's flat inks by how it faces the light, with a dot screen between two of them.
 const SOLID_F = `#version 300 es
 precision highp float;
-flat in vec3 n; flat in float mat; in float far;
-uniform float dot_; uniform vec3 go; uniform vec3 deep; uniform vec3 ink; uniform vec3 paper;
+flat in vec3 n; flat in float mat; in float far; in vec3 at;
+uniform float dot_; uniform float wake; uniform vec4 groups[${GROUPS.length}];
+uniform vec3 go; uniform vec3 deep; uniform vec3 ink; uniform vec3 paper;
 layout(location=0) out vec4 color; layout(location=1) out vec4 shape;
 float screen(float amount) {
   vec2 p = mat2(.8, -.6, .6, .8) * gl_FragCoord.xy / dot_;
   return step(length(fract(p) - .5), amount);
 }
+// How much of a pixel w rows wide is filled by a stripe from a to b of every row, so that far rows blend and never shimmer.
+float upTo(float x, float a, float b) { return floor(x) * (b - a) + clamp(fract(x) - a, 0., b - a); }
+float stripe(float x, float w, float a, float b) { return (upTo(x + w * .5, a, b) - upTo(x - w * .5, a, b)) / w; }
+// Sand raked in rings round the stones, and straight everywhere else. The rake is still at work until wake is 1.
+vec3 raked(vec2 p, vec3 base, vec3 low, vec3 high) {
+  float d = 1e4;
+  for (int i = 0; i < ${GROUPS.length}; i++) { vec4 g = groups[i]; d = min(d, (length((p - g.xy) / g.zw) - 1.) * min(g.z, g.w)); }
+  float ring = d / ${RAKE}, row = (p.x * .94 + p.y * .34) / ${RAKE}, wr = fwidth(ring), ws = fwidth(row);
+  bool near = ring < ${RINGS}.;
+  float x = near ? ring : row, w = max(near ? wr : ws, 1e-4);
+  float line = fract(sin(floor(row) * 12.99) * 437.5);
+  float done = near ? step(ring, wake * 1.6 * ${RINGS}.) : step(p.y, mix(-14., 14., clamp(wake * 1.7 - line * .7, 0., 1.)));
+  float a = stripe(x, w, .0, .17) * done, b = stripe(x, w, .17, .3) * done;
+  return base * (1. - a - b) + low * a + high * b;
+}
 void main() {
   float l = dot(n, vec3(${LIGHT.map((v) => v.toFixed(5))}));
   int m = int(mat + .5);
   vec3 c = ink;
-  if (m == 1) c = l > .5 ? paper : l > .2 ? mix(paper, go, screen(.3)) : mix(go, ink, screen(.36));
-  if (m == 2) c = l > .5 ? go : mix(go, ink, screen(l > .1 ? .32 : .52));
-  if (m == 3) c = l > .5 ? deep : mix(deep, ink, screen(l > .1 ? .3 : .5));
-  if (m == 4) c = paper;
-  // Distance washes everything out toward the sky, in three steps rather than a smooth fog.
-  float haze = floor(clamp((far - 45.) / 150., 0., .99) * 4.) / 4.;
+  if (m == ${MAPLE}) c = go;
+  if (m == ${CLAY}) c = deep;
+  if (m == ${SUN}) c = paper;
+  if (m == ${LEAVES}) c = l > .5 ? paper : l > .1 ? mix(paper, go, screen(.34)) : mix(go, ink, screen(.36));
+  if (m == ${STONE}) c = l > .62 ? deep : l > .2 ? mix(deep, ink, screen(.46)) : ink;
+  if (m == ${HILL}) c = mix(deep, ink, screen(.42));
+  if (m == ${SAND}) c = raked(at.xz, go, ink, paper);
+  if (m == ${SHADE}) c = raked(at.xz, ink, ink, deep);
+  // Distance washes everything but the sun out toward the sky, in three steps rather than a smooth fog.
+  float haze = m == ${SUN} ? 0. : floor(clamp((far - 45.) / 150., 0., .99) * 4.) / 4.;
   c = mix(c, go, haze);
   color = vec4(c, 1);
   float d = clamp(far / 400., 0., 1.) * 255.;
-  shape = vec4(floor(d) / 255., fract(d), fract(dot(n, vec3(.317, .553, .841)) * .5 + .5), m == 0 ? 0. : 1.);
+  shape = vec4(floor(d) / 255., fract(d), fract(dot(n, vec3(.317, .553, .841)) * .5 + .5), m == ${BARK} ? 0. : 1.);
 }`;
 
 const FULL_V = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
 
-// Draws the ink lines where depth or facing jumps, and the sky, whose rays spread from one far point.
+// Draws the ink lines where depth or facing jumps, and the sky, whose rays spread from the sun.
 const INK_F = `#version 300 es
 precision highp float;
 uniform sampler2D color; uniform sampler2D shape; uniform vec2 out_; uniform vec2 vanish; uniform float px; uniform float phase; uniform vec3 go; uniform vec3 deep; uniform vec3 ink;
@@ -101,7 +116,7 @@ export function viewMatrix({ eye, at, roll }: Shot): Float32Array {
   return new Float32Array([side[0], up[0], back[0], 0, side[1], up[1], back[1], 0, side[2], up[2], back[2], 0, move(side), move(up), move(back), 1]);
 }
 
-// An upright screen sees more above and below, so the desk still fits across it.
+// An upright screen sees more above and below, so the stones still fit across it.
 export function projMatrix(fov: number, aspect: number, [sx, sy]: [number, number]): Float32Array {
   const f = 1 / Math.tan((fov * Math.PI) / 360) / (aspect < 1.2 ? Math.pow(1.2 / aspect, 0.55) : 1), near = 0.1, far = 420;
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -sx, -sy, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
@@ -120,7 +135,7 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  for (const [i, size, from] of [[0, 3, 0], [1, 3, 3], [2, 2, 6]]) {
+  for (const [i, size, from] of [[0, 3, 0], [1, 3, 3], [2, 1, 6]]) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, size, gl.FLOAT, false, STRIDE * 4, from * 4);
   }
@@ -155,7 +170,7 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
   }
 
   const u = (p: WebGLProgram, name: string) => gl.getUniformLocation(p, name);
-  const S = Object.fromEntries(["view", "proj", "wake", "pole", "dot_", "go", "deep", "ink", "paper"].map((n) => [n, u(solid, n)]));
+  const S = Object.fromEntries(["view", "proj", "wake", "groups", "dot_", "go", "deep", "ink", "paper"].map((n) => [n, u(solid, n)]));
   const I = Object.fromEntries(["color", "shape", "out_", "vanish", "px", "phase", "go", "deep", "ink"].map((n) => [n, u(ink, n)]));
 
   return {
@@ -175,7 +190,7 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
       gl.uniformMatrix4fv(S.view, false, view);
       gl.uniformMatrix4fv(S.proj, false, proj);
       gl.uniform1f(S.wake, wake);
-      gl.uniform3f(S.pole, ...CHAIR);
+      gl.uniform4fv(S.groups, GROUPS.flat());
       gl.uniform1f(S.dot_, (w / canvas.width) * css * 5);
       for (const name of ["go", "deep", "ink", "paper"] as const) gl.uniform3fv(S[name], inks[name]);
       gl.drawArrays(gl.TRIANGLES, 0, data.length / STRIDE);
@@ -193,9 +208,7 @@ export function createPainter(canvas: HTMLCanvasElement, data: Float32Array, ink
       gl.uniform1i(I.color, 0);
       gl.uniform1i(I.shape, 1);
       gl.uniform2f(I.out_, canvas.width, canvas.height);
-      // The rays spread from behind the wall of screens.
-      const far: V3 = [0, 1.5, -4000];
-      const [x, y, z] = [0, 1, 2].map((r) => view[r] * far[0] + view[4 + r] * far[1] + view[8 + r] * far[2] + view[12 + r]);
+      const [x, y, z] = [0, 1, 2].map((r) => view[r] * SUNSET[0] + view[4 + r] * SUNSET[1] + view[8 + r] * SUNSET[2] + view[12 + r]);
       gl.uniform2f(I.vanish, (((proj[0] * x + proj[8] * z) / -z + 1) / 2) * canvas.width, (((proj[5] * y + proj[9] * z) / -z + 1) / 2) * canvas.height);
       gl.uniform1f(I.px, css * 1.1);
       gl.uniform1f(I.phase, phase);

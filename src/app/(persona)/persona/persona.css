@@ -1,5 +1,5 @@
 /* Home in its other look: one screen, with the name along the top left, the menu down the right, a line of dialogue across the
-   bottom, and the operations room in the gap between them. */
+   bottom, and a dry garden at sundown behind it all. */
 /* Declared here and not with next/font, which preloads the fonts of every root layout on every page. */
 @font-face { font-family: "Dela Gothic One"; src: url("../../../fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("../../../fonts/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
@@ -9,7 +9,7 @@
   --display: "Dela Gothic One", "Arial Black", sans-serif; --label: "Barlow Condensed", "Arial Narrow", sans-serif; --text: "Barlow", sans-serif;
   /* Four colours: Maple, Clay, Bark and Low Sun. Bark and Low Sun do the work of black and white. Maple and Clay are about as
      bright as each other, so nothing small is set in one on the other, or in Maple on Bark.
-     The scene reads these too, so they stay six-digit hex. */
+     The garden reads these too, so they stay six-digit hex. */
   --go: #c12904; --deep: #a94f1c; --ink: #3a1208; --paper: #fdb247;
   /* The slope of the line, and the lean of everything standing on it. */
   --rise: -6deg; --lean: -14deg;
@@ -19,8 +19,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
 html { overflow-x: clip; background: var(--go); color: var(--ink); -webkit-text-size-adjust: 100%; }
-/* Below the first screen of a phone, the floor carries on from the bottom of the scene. */
-html:has(.scene[data-ready]:not([hidden])) { background: var(--deep); }
 body { font: 400 18px/1.55 var(--text); min-height: 100svh; overflow-x: clip; }
 a { color: inherit; text-decoration: none; }
 b { font-weight: inherit; }
@@ -31,9 +29,15 @@ button { background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px var(--paper); z-index: 5; }
 ::selection { background: var(--ink); color: var(--paper); }
 
-.scene { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; z-index: -1; opacity: 0; }
+/* As tall as a phone's window ever gets, so the garden isn't drawn again each time the address bar slides away. */
+.scene { position: fixed; inset: 0 0 auto; width: 100%; height: 100lvh; z-index: -1; opacity: 0; }
 .scene[data-ready] { opacity: 1; }
 .scene[hidden] { display: none; }
+/* Maple leaves blowing in from the tree, behind every word. Each has its own start, size and pace, set in Scene.tsx. */
+.leaves { position: fixed; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+.leaves svg { position: absolute; top: -80px; stroke: var(--ink); stroke-width: .05; stroke-linejoin: round; animation: blow linear infinite, flutter ease-in-out infinite alternate; }
+@keyframes blow { to { translate: -75vw calc(100vh + 160px); } }
+@keyframes flutter { from { rotate: 1 .4 .5 -50deg; } to { rotate: 1 .4 .5 210deg; } }
 
 /* A piece with leaning ends. The shape is behind the words, so a focus ring isn't clipped. */
 .slab { position: relative; isolation: isolate; display: inline-flex; align-items: center; font: italic 700 21px/1.1 var(--label); padding: .5em 1em .56em; color: var(--paper); white-space: nowrap; }
@@ -65,7 +69,8 @@ h1 {
 }
 h1::before, h1::after {
   content: attr(data-t); position: absolute; inset: 0; color: var(--paper);
-  text-shadow: .012em .012em 0 var(--ink), .024em .024em 0 var(--ink), .036em .036em 0 var(--ink), .048em .048em 0 var(--ink), .06em .06em 0 var(--ink), .072em .072em 0 var(--ink);
+  /* A dark edge all round, for the sun and the leaves behind it, and a deep one underneath. */
+  text-shadow: -.018em -.012em 0 var(--ink), .014em -.018em 0 var(--ink), -.02em .012em 0 var(--ink), -.006em -.02em 0 var(--ink), .012em .012em 0 var(--ink), .024em .024em 0 var(--ink), .036em .036em 0 var(--ink), .048em .048em 0 var(--ink), .06em .06em 0 var(--ink), .072em .072em 0 var(--ink);
 }
 @supports (content: "a" / "b") { h1::before, h1::after { content: attr(data-t) / ""; } }
 h1::before { clip-path: polygon(-20% -40%, 120% -40%, 120% 38%, -20% 66%); translate: -.05em 0; animation: from-left .5s var(--snap) backwards; }
@@ -138,4 +143,4 @@ footer::before { content: ""; position: absolute; inset: 0; z-index: -1; backgro
   .now { width: auto; min-height: 192px; margin: 26px 6px 0; }
   blockquote { margin-top: 52px; padding: 32px 30px 22px 24px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .leaves { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }

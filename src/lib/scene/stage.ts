@@ -1,7 +1,7 @@
 import { createPainter, type Inks } from "./gl.ts";
 import type { V3 } from "./mesh.ts";
-import { room } from "./room.ts";
-import { DOOR, HOME, LOOKS, type Shot, type Stop } from "./shots.ts";
+import { garden } from "./garden.ts";
+import { ABOVE, HOME, LOOKS, type Shot, type Stop } from "./shots.ts";
 
 const mixV = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -23,8 +23,8 @@ function ink(name: string): V3 {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-// How long the room takes to come on.
-const WAKE = 1900;
+// How long the sand takes to rake.
+const WAKE = 2200;
 
 export type Stage = {
   // Leans the camera toward a stop on the menu.
@@ -34,7 +34,7 @@ export type Stage = {
 
 export function createStage(canvas: HTMLCanvasElement, { reduced }: { reduced: boolean }): Stage | null {
   const inks: Inks = { go: ink("--go"), deep: ink("--deep"), ink: ink("--ink"), paper: ink("--paper") };
-  const painter = createPainter(canvas, new Float32Array(room().data), inks);
+  const painter = createPainter(canvas, new Float32Array(garden().data), inks);
   if (!painter) return null;
 
   let from = HOME, to = HOME, now = HOME, began = 0, lasts = 0, frame = 0, wake = reduced ? 1 : 0;
@@ -65,8 +65,8 @@ export function createStage(canvas: HTMLCanvasElement, { reduced }: { reduced: b
     frame = requestAnimationFrame(tick);
   }
 
-  // The camera comes in from the door once, while the screens come on.
-  move(DOOR, HOME, 1500);
+  // The camera comes down to the garden once, while the sand is raked.
+  move(ABOVE, HOME, 1500);
 
   const resize = new ResizeObserver(() => { if (!frame) paint(); });
   resize.observe(canvas);

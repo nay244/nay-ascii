@@ -97,6 +97,16 @@ test("with reduced motion the page just changes, and holds still", async () => {
   assert.equal(await tab.eval("document.getAnimations().length"), 0);
 });
 
+test("if the garden's graphics are lost, the page stands on plain Maple", async () => {
+  await using tab = await site.open("/persona/", VIEW);
+  await tab.until("document.querySelector('.scene').dataset.ready !== undefined");
+  await tab.eval("document.querySelector('.scene').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");
+  await tab.until("document.querySelector('.scene').hidden");
+  assert.equal(await tab.eval("getComputedStyle(document.documentElement).backgroundColor"), "rgb(193, 41, 4)");
+  assert.ok(await tab.eval("document.querySelector('h1').checkVisibility()"));
+  assert.deepEqual(tab.errors, []);
+});
+
 test("without JavaScript, or without 3D, both ways are still there to read and follow", async () => {
   await using home = await site.open("/", { ...VIEW, js: false });
   assert.ok(await home.eval(`${clickMe}.checkVisibility()`));

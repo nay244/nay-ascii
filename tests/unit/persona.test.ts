@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { arrive as arriveAt, GATE_SCRIPT } from "../../src/lib/gate.ts";
 import { projMatrix, viewMatrix } from "../../src/lib/scene/gl.ts";
-import { STRIDE } from "../../src/lib/scene/mesh.ts";
-import { DOOR, HOME, LOOKS } from "../../src/lib/scene/shots.ts";
+import { garden, GROUPS } from "../../src/lib/scene/garden.ts";
+import { LEAF } from "../../src/lib/scene/leaf.ts";
+import { SHADE, STONE, STRIDE } from "../../src/lib/scene/mesh.ts";
+import { ABOVE, HOME, LOOKS } from "../../src/lib/scene/shots.ts";
 import { between, settle } from "../../src/lib/scene/stage.ts";
-import { room, SERVERS } from "../../src/lib/scene/room.ts";
 
 test("the camera moves from one shot to the other exactly", () => {
   const blog = { ...HOME, ...LOOKS.blog };
@@ -16,7 +17,7 @@ test("the camera moves from one shot to the other exactly", () => {
 });
 
 test("a camera sees what it looks at in the middle of the screen, moved by the shot's shift", () => {
-  for (const [name, shot] of Object.entries({ door: DOOR, home: HOME, ...Object.fromEntries(Object.entries(LOOKS).map(([name, look]) => [name, { ...HOME, ...look }])) })) {
+  for (const [name, shot] of Object.entries({ above: ABOVE, home: HOME, ...Object.fromEntries(Object.entries(LOOKS).map(([name, look]) => [name, { ...HOME, ...look }])) })) {
     const v = viewMatrix(shot), p = projMatrix(shot.fov, 1.6, shot.shift as [number, number]);
     const [x, y, z] = [0, 1, 2].map((r) => v[r] * shot.at[0] + v[4 + r] * shot.at[1] + v[8 + r] * shot.at[2] + v[12 + r]);
     assert.ok(z < 0, `${name} is behind the camera`);
@@ -25,19 +26,34 @@ test("a camera sees what it looks at in the middle of the screen, moved by the s
   }
 });
 
-test("the scene is whole triangles of real numbers, the same every time", () => {
-  const { data } = room();
+test("the garden is whole triangles of real numbers, each of a known material, the same every time", () => {
+  const { data } = garden();
   assert.equal(data.length % (STRIDE * 3), 0);
   assert.ok(data.every(Number.isFinite));
-  assert.deepEqual(room().data, data);
+  for (let i = STRIDE - 1; i < data.length; i += STRIDE) assert.ok(Number.isInteger(data[i]) && data[i] >= 0 && data[i] <= SHADE, String(data[i]));
+  assert.deepEqual(garden().data, data);
 });
 
-test("every picture on a screen has come on by the end of the entrance, and one shows a square for each server moved", () => {
-  const { data } = room(), parts = new Set<number>();
-  for (let i = 7; i < data.length; i += STRIDE) parts.add(data[i]);
-  assert.ok(parts.size > 20);
-  for (const part of parts) assert.ok(part === 0 || part === 1 || (part >= 2 && part <= 3), String(part));
-  assert.equal(SERVERS, 213);
+test("each group of stones stands inside the patch the sand is raked round", () => {
+  const { data } = garden();
+  for (const [x, z, w, d] of GROUPS) {
+    let feet = 0;
+    for (let i = 0; i < data.length; i += STRIDE) {
+      if (data[i + 6] !== STONE || data[i + 1] !== 0 || Math.abs(data[i] - x) > w * 1.3 || Math.abs(data[i + 2] - z) > d * 1.3) continue;
+      feet++;
+      assert.ok(Math.hypot((data[i] - x) / w, (data[i + 2] - z) / d) < 1.15, `a stone at ${data[i].toFixed(2)}, ${data[i + 2].toFixed(2)} stands on the rings`);
+    }
+    assert.ok(feet > 0, `no stones at ${x}, ${z}`);
+  }
+});
+
+test("a maple leaf is the same on both sides, and its outline never crosses itself", () => {
+  for (const [x, y] of LEAF) assert.ok(LEAF.some(([a, b]) => a === -x && b === y) || x === 0);
+  const crossings = LEAF.reduce((n, a, i) => {
+    const b = LEAF[(i + 1) % LEAF.length], side = (p: readonly [number, number], q: readonly [number, number], r: readonly [number, number]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    return n + LEAF.filter((c, j) => { const e = LEAF[(j + 1) % LEAF.length]; return Math.abs(i - j) > 1 && Math.abs(i - j) < LEAF.length - 1 && side(a, b, c) * side(a, b, e) < 0 && side(c, e, a) * side(c, e, b) < 0; }).length;
+  }, 0);
+  assert.equal(crossings, 0);
 });
 
 // Runs the script the way a page's <head> does, with a pretend page and storage.
